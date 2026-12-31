@@ -91,6 +91,26 @@ function entrar() {
   irA('tablero');
 }
 
+// ------------------ tablas con scroll propio (móvil) ------------------------
+// Cada tabla queda envuelta en .tabla-scroll: si es más ancha que la pantalla,
+// scrollea en horizontal dentro de su contenedor y nunca rompe la página.
+function envolverTablas(raiz) {
+  (raiz || document).querySelectorAll('table').forEach((t) => {
+    if (!t.parentElement || t.parentElement.classList.contains('tabla-scroll')) return;
+    const div = document.createElement('div');
+    div.className = 'tabla-scroll';
+    t.parentElement.insertBefore(div, t);
+    div.appendChild(t);
+  });
+}
+new MutationObserver((muts) => {
+  for (const m of muts) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.tagName === 'TABLE') envolverTablas(n.parentElement);
+    else if (n.querySelector && n.querySelector('table')) envolverTablas(n);
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
 // ------------------------------- navegación ---------------------------------
 let vistaActual = 'tablero';
 function irA(vista) {

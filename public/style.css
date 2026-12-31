@@ -72,6 +72,7 @@ main { padding: 14px 18px 18px; min-width: 0; }
 .fila > * { flex: 1; min-width: 160px; }
 .fila .no-crece { flex: 0 0 auto; }
 table { width: 100%; border-collapse: collapse; }
+.tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
 th { color: var(--tenue); font-size: 0.9em; }
 .chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85em; font-weight: 700; background: var(--panel2); border: 1px solid var(--borde); white-space: nowrap; }
@@ -111,8 +112,53 @@ img.cam-estacion { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-ra
   .menu { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); }
   .menu button { min-height: 80px; }
 }
+
+/* ------------------------------- MÓVIL -------------------------------
+   Una sola versión para tablet y celular: en pantallas chicas la rejilla
+   se compacta (4 columnas, tiles táctiles), las tarjetas van a una
+   columna y cada tabla scrollea dentro de su propio contenedor. */
+@media (max-width: 640px) {
+  body { overflow-x: clip; }
+  html, body { font-size: 16px; }
+  /* Barra compacta en una sola fila */
+  .barra { padding: 5px 10px; gap: 8px; flex-wrap: nowrap; }
+  .marca { font-size: 1.05em; white-space: nowrap; }
+  .marca span { display: inline; font-size: 0.78em; letter-spacing: 1px; }
+  .marca span:last-child { display: none; }
+  #usuario-actual { display: none; }
+  .barra-der { gap: 6px; flex-wrap: nowrap; }
+  .barra-der .btn { min-height: 40px; padding: 6px 11px; font-size: 0.85em; white-space: nowrap; }
+  /* Rejilla de íconos compacta: 4 columnas, tiles grandes al dedo */
+  .menu { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 7px 8px; }
+  .menu button { min-height: 54px; padding: 5px 2px; border-radius: 13px; gap: 1px; }
+  .menu button .icono { font-size: 1.32em; }
+  .menu button .rotulo { font-size: 0.68em; line-height: 1.05; }
+  /* Contenido y tarjetas a una columna */
+  main { padding: 10px 10px 16px; }
+  .tarjetas { grid-template-columns: 1fr; gap: 10px; }
+  .tarjeta { padding: 14px; }
+  .tarjeta .cifra { font-size: 1.8em; }
+  .panel { padding: 13px; }
+  details.formulario { padding: 4px 13px 14px; }
+  h2 { font-size: 1.3em; }
+  /* Formularios: campos cómodos y botones a ancho completo */
+  .fila { gap: 9px; }
+  .fila > * { min-width: 128px; }
+  .acciones .btn { flex: 1 1 auto; }
+  /* Tablas: celdas más compactas (el scroll horizontal vive en .tabla-scroll) */
+  th, td { padding: 8px 7px; font-size: 0.94em; }
+  /* Cámaras y fotos */
+  .rejilla-camaras { grid-template-columns: 1fr; gap: 12px; }
+  .fotos img { width: 44vw; height: auto; aspect-ratio: 15/11; }
+  /* Modal y acceso */
+  .modal-fondo { padding: 10px; }
+  .modal { padding: 16px; }
+  .acceso { padding: 12px; }
+  .acceso-caja { padding: 24px 18px; }
+}
 @media print {
   .zona-fija, .menu, .barra, .no-imprimir { display: none !important; }
   body { background: #fff; color: #000; }
   .panel, .tarjeta { border-color: #999; background: #fff; color: #000; }
+  .tabla-scroll { overflow: visible; }
 }
