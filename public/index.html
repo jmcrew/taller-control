@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Carrillo · Control Total</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Acceso -->
+<div id="vista-acceso" class="acceso">
+  <div class="acceso-caja">
+    <h1 id="negocio-login">TALLER CARRILLO</h1>
+    <h2>CONTROL TOTAL · TALLER MECÁNICO</h2>
+    <div id="form-setup" class="oculto">
+      <p class="nota">Primer arranque: crea el usuario administrador.</p>
+      <label>Usuario<input id="setup-usuario" autocomplete="username"></label>
+      <label>Contraseña<input id="setup-password" type="password" autocomplete="new-password"></label>
+      <button class="btn btn-naranja grande" onclick="hacerSetup()">Crear administrador</button>
+    </div>
+    <div id="form-login" class="oculto">
+      <label>Usuario<input id="login-usuario" autocomplete="username"></label>
+      <label>Contraseña<input id="login-password" type="password" autocomplete="current-password"></label>
+      <button class="btn btn-naranja grande" onclick="hacerLogin()">Entrar</button>
+    </div>
+    <p id="acceso-error" class="error"></p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="vista-app" class="oculto">
+  <header class="barra">
+    <div class="marca"><span id="marca-negocio">TALLER CARRILLO</span> <span>CONTROL TOTAL</span></div>
+    <div class="barra-der">
+      <span id="usuario-actual"></span>
+      <button class="btn btn-gris" onclick="irA('cierre')">Cierre del día</button>
+      <button class="btn btn-gris" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </header>
+  <div class="contenedor">
+    <nav class="menu" id="menu">
+      <button data-vista="tablero" class="activo">🏠 Tablero</button>
+      <button data-vista="pendientes">🔴 Pagos pendientes</button>
+      <button data-vista="ordenes">🧾 Órdenes de trabajo</button>
+      <button data-vista="cotizaciones">📋 Cotizaciones</button>
+      <button data-vista="cotrefacciones">🔩 Cotización de refacciones</button>
+      <button data-vista="clientes">👥 Clientes y vehículos</button>
+      <button data-vista="modelos">🚗 Modelos</button>
+      <button data-vista="inventario">📦 Inventario</button>
+      <button data-vista="precios">🏷️ Lista de precios</button>
+      <button data-vista="estaciones">🅿️ Estaciones</button>
+      <button data-vista="dinero">💵 Ingresos y egresos</button>
+      <button data-vista="cobros">💳 Cobros</button>
+      <button data-vista="conciliacion">🏦 Conciliación</button>
+      <button data-vista="bitacora">🚪 Entradas y salidas</button>
+      <button data-vista="cierre">🌙 Cierre del día</button>
+      <button data-vista="camaras">📷 Cámaras</button>
+      <button data-vista="reportes">📊 Reportes</button>
+      <button data-vista="usuarios">🔐 Usuarios y mecánicos</button>
+    </nav>
+    <main id="contenido"></main>
+  </div>
+</div>
+<div id="toast" class="toast oculto"></div>
+<script src="app.js"></script>
+</body>
+</html>
