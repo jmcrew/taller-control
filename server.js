@@ -161,8 +161,16 @@ function getSession(req) {
 }
 function requireAuth(req, res, next) {
   const s = getSession(req);
-  if (!s) return res.status(401).json({ error: 'Sesión requerida' });
-  req.session = s; req.userId = s.user_id;
+  if (!s) {
+    // Acceso abierto (sin login): entra como administrador «Acceso libre».
+    if (accesoAbierto()) {
+      req.session = null; req.userId = null; req.accesoLibre = true;
+      req.user = { ...USUARIO_ACCESO_LIBRE };
+      return next();
+    }
+    return res.status(401).json({ error: 'Sesión requerida' });
+  }
+  req.session = s; req.userId = s.user_id; req.accesoLibre = false;
   const u = db.get('SELECT id, username, rol FROM users WHERE id = ?', [s.user_id]);
   req.user = u || { id: s.user_id, username: '?', rol: 'usuario' };
   next();
@@ -349,6 +357,18 @@ function configHorario() {
 function nombreNegocio() {
   return getSetting('nombre_negocio') || 'Taller Carrillo';
 }
+// ---- acceso abierto (sin login) — pedido de Jan: «déjala abierta sin
+// usuario por lo mientras» ----
+// Bandera persistida en settings ('acceso_abierto'). DEFAULT: ENCENDIDO
+// (mientras la llave no exista en la base, la app queda abierta) para que
+// al desplegar este cambio la app entre sin pedir login. Con el acceso
+// abierto, requireAuth deja pasar sin sesión y la petición se atiende como
+// un administrador virtual «Acceso libre»: toda la autoría que hoy guarda
+// el usuario (recibe, entrega, autorizó, generado por…) queda a ese nombre.
+// Al apagarlo desde Configuración vuelve el login normal con los usuarios
+// existentes (nadie se borra ni se le cambia la contraseña).
+function accesoAbierto() { return getSetting('acceso_abierto') !== '0'; }
+const USUARIO_ACCESO_LIBRE = { id: null, username: 'Acceso libre', rol: 'admin' };
 // Columnas de emergencia en la bitácora (el motivo se captura al registrar,
 // porque la ventana puede cambiar después y el registro debe quedar fijo).
 for (const col of ['entrada_emergencia INTEGER DEFAULT 0', 'entrada_motivo TEXT', 'entrada_autorizo TEXT', 'salida_emergencia INTEGER DEFAULT 0', 'salida_motivo TEXT', 'salida_autorizo TEXT']) {
@@ -436,7 +456,10 @@ app.get('/api/auth/estado', (req, res) => {
   const s = getSession(req);
   let usuario = null;
   if (s && s.user_id) { const u = db.get('SELECT username, rol FROM users WHERE id = ?', [s.user_id]); if (u) usuario = u; }
-  res.json({ hayUsuarios: contarUsuarios() > 0, autenticado: !!s, usuario });
+  const abierto = accesoAbierto();
+  // Sin sesión pero con acceso abierto, el «usuario» es el acceso libre.
+  if (!usuario && abierto) usuario = { username: USUARIO_ACCESO_LIBRE.username, rol: USUARIO_ACCESO_LIBRE.rol, acceso_libre: true };
+  res.json({ hayUsuarios: contarUsuarios() > 0, autenticado: !!s || abierto, usuario, acceso_abierto: abierto });
 });
 app.post('/api/auth/setup', (req, res) => {
   if (contarUsuarios() > 0) return res.status(400).json({ error: 'Ya existe al menos un usuario; el alta la hace el administrador en Usuarios' });
@@ -485,6 +508,7 @@ app.delete('/api/usuarios/:id', requireAuth, requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 app.post('/api/usuarios/mi-password', requireAuth, (req, res) => {
+  if (req.accesoLibre) return res.status(400).json({ error: 'Estás en acceso libre (sin login): no hay contraseña que cambiar' });
   const u = db.get('SELECT * FROM users WHERE id = ?', [req.userId]);
   if (!verifyPassword(String(req.body.password_actual || ''), u.password_hash)) return res.status(401).json({ error: 'La contraseña actual no es correcta' });
   const pw = String(req.body.password_nueva || '');
@@ -1704,6 +1728,14 @@ app.put('/api/config/negocio', requireAuth, requireAdmin, (req, res) => {
   if (!nombre) return res.status(400).json({ error: 'El nombre del negocio no puede ir vacío' });
   setSetting('nombre_negocio', nombre);
   res.json({ negocio: nombreNegocio() });
+});
+// Acceso abierto (sin login): interruptor en Configuración. Lo lee
+// cualquiera con acceso; solo el admin lo cambia (en acceso libre el
+// usuario virtual es admin, así que Jan puede apagarlo desde la tablet).
+app.get('/api/config/acceso', requireAuth, (req, res) => res.json({ acceso_abierto: accesoAbierto() }));
+app.put('/api/config/acceso', requireAuth, requireAdmin, (req, res) => {
+  setSetting('acceso_abierto', req.body.acceso_abierto ? '1' : '0');
+  res.json({ acceso_abierto: accesoAbierto() });
 });
 app.put('/api/config/horario-acceso', requireAuth, requireAdmin, (req, res) => {
   const { inicio, fin, zona_horaria } = req.body;
