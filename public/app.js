@@ -23,7 +23,7 @@ async function motivoEmergenciaSiAplica() {
     return { emergencia_motivo: m.trim() };
   } catch (e) { return {}; }
 }
-const chipEmergencia = (motivo, autorizo) => `<span class="chip rojo">🚨 EMERGENCIA</span> <span class="nota">motivo: ${esc(motivo || '—')} · autorizó/registró: ${esc(autorizo || '—')}</span>`;
+const chipEmergencia = (motivo, autorizo) => `<span class="chip rojo">EMERGENCIA</span> <span class="nota">motivo: ${esc(motivo || '—')} · autorizó/registró: ${esc(autorizo || '—')}</span>`;
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,7 +44,7 @@ function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.remove('oculto');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('oculto'), 3400);
 }
-function falla(e) { toast('⚠️ ' + e.message); }
+function falla(e) { toast(e.message); }
 
 // ------------------------------- acceso ------------------------------------
 async function arranque() {
@@ -82,10 +82,10 @@ function entrar() {
   $('vista-acceso').classList.add('oculto');
   $('vista-app').classList.remove('oculto');
   if (yo.acceso_libre) {
-    $('usuario-actual').textContent = '🔓 Acceso libre (sin login)';
+    $('usuario-actual').textContent = 'Acceso libre (sin login)';
     $('btn-salir').classList.add('oculto');
   } else {
-    $('usuario-actual').textContent = '👤 ' + yo.username + (yo.rol === 'admin' ? ' (admin)' : '');
+    $('usuario-actual').textContent = yo.username + (yo.rol === 'admin' ? ' (admin)' : '');
     $('btn-salir').classList.remove('oculto');
   }
   irA('tablero');
@@ -135,10 +135,10 @@ function chipEstado(e) {
   return `<span class="chip ${cls}">${ESTADOS[e] || e}</span>`;
 }
 function chipSemaforo(s) {
-  if (s === 'vencido') return '<span class="chip rojo">🔴 Vencido</span>';
-  if (s === 'por_vencer') return '<span class="chip amarillo">🟡 Por vencer</span>';
-  if (s === 'saldada') return '<span class="chip verde">🟢 Saldada</span>';
-  return '<span class="chip verde">🟢 Al corriente</span>';
+  if (s === 'vencido') return '<span class="chip rojo"><span class="punto p-rojo"></span>Vencido</span>';
+  if (s === 'por_vencer') return '<span class="chip amarillo"><span class="punto p-amarillo"></span>Por vencer</span>';
+  if (s === 'saldada') return '<span class="chip verde"><span class="punto p-verde"></span>Saldada</span>';
+  return '<span class="chip verde"><span class="punto p-verde"></span>Al corriente</span>';
 }
 async function fotoImg(fotoId) { return '/api/fotos/' + fotoId; }
 // Las fotos van con token: se cargan como blob.
@@ -164,7 +164,7 @@ async function vistaTablero() {
       <div class="tarjeta verde"><div class="titulo">Ingresos del mes</div><div class="cifra">${fmt(t.ingresos_mes)}</div></div>
       <div class="tarjeta roja"><div class="titulo">Egresos del mes</div><div class="cifra">${fmt(t.egresos_mes)}</div></div>
       <div class="tarjeta amarilla"><div class="titulo">Total por cobrar</div><div class="cifra">${fmt(t.total_por_cobrar)}</div>
-        <div class="nota">🔴 ${t.pagos_vencidos} vencidos · 🟡 ${t.pagos_por_vencer} por vencer</div></div>
+        <div class="nota"><span class="punto p-rojo"></span>${t.pagos_vencidos} vencidos · <span class="punto p-amarillo"></span>${t.pagos_por_vencer} por vencer</div></div>
       <div class="tarjeta"><div class="titulo">Refacciones bajo mínimo</div><div class="cifra">${t.inventario_bajo_minimo}</div></div>
     </div>
     <div class="panel"><h3>Órdenes por estado</h3>
@@ -172,12 +172,12 @@ async function vistaTablero() {
         <div class="tarjeta"><div class="titulo">${ESTADOS[e]}</div><div class="cifra">${t.ordenes_por_estado[e] || 0}</div></div>`).join('')}
       </div>
     </div>
-    <div class="panel"><h3>🅿️ Ocupación por estación</h3>
+    <div class="panel"><h3>Ocupación por estación</h3>
       ${t.estaciones && t.estaciones.length ? `<div class="tarjetas">${t.estaciones.map((e) => `
         <div class="tarjeta ${e.ocupada ? 'naranja' : 'verde'}">
           <div class="titulo">${esc(e.nombre)}</div>
           ${e.camara && e.camara.url_snapshot ? `<img class="cam-estacion" data-camurl="${esc(e.camara.url_snapshot)}" alt="" onerror="this.remove()">` : ''}
-          ${e.ocupada ? `<div><b>${esc(e.orden_actual.vehiculo_texto)}</b></div><div class="nota">Orden ${esc(e.orden_actual.folio)} · ${ESTADOS[e.orden_actual.estado] || e.orden_actual.estado}${e.orden_actual.mecanico_nombre ? ' · 🔧 ' + esc(e.orden_actual.mecanico_nombre) : ''}</div>`
+          ${e.ocupada ? `<div><b>${esc(e.orden_actual.vehiculo_texto)}</b></div><div class="nota">Orden ${esc(e.orden_actual.folio)} · ${ESTADOS[e.orden_actual.estado] || e.orden_actual.estado}${e.orden_actual.mecanico_nombre ? ' · ' + esc(e.orden_actual.mecanico_nombre) : ''}</div>`
             : '<div class="cifra" style="font-size:1.2em">Libre</div>'}
         </div>`).join('')}</div>` : '<p class="nota">Sin estaciones registradas. Créalos en la vista «Estaciones».</p>'}
     </div>
@@ -196,7 +196,7 @@ async function vistaTablero() {
 async function vistaPendientes() {
   const p = await api('/api/pagos-pendientes');
   $('contenido').innerHTML = `
-    <h2>🔴 Pagos pendientes</h2>
+    <h2><span class="punto p-rojo"></span>Pagos pendientes</h2>
     <div class="tarjetas">
       <div class="tarjeta roja"><div class="titulo">Total pendiente de cobro</div><div class="cifra">${fmt(p.total_pendiente)}</div></div>
       <div class="tarjeta roja"><div class="titulo">Vencidos</div><div class="cifra">${p.vencidos}</div></div>
@@ -210,7 +210,7 @@ async function vistaPendientes() {
         <td class="derecha monto">${fmt(c.total)}</td><td class="derecha">${fmt(c.pagado)}</td><td class="derecha monto">${fmt(c.saldo)}</td>
         <td>${esc(c.fecha_compromiso || '—')}</td><td>${c.dias_atraso ? c.dias_atraso + ' día(s)' : '—'}</td>
         <td><button class="btn btn-chico btn-naranja" onclick="abonarCuenta(${c.id})">Abonar</button></td></tr>`).join('')}
-      </table>${p.cuentas.length ? '' : '<p class="nota">Nada pendiente de cobro. 🎉</p>'}</div>`;
+      </table>${p.cuentas.length ? '' : '<p class="nota">Nada pendiente de cobro. </p>'}</div>`;
 }
 async function abonarCuenta(cuentaId) {
   const monto = prompt('Monto del abono ($):'); if (!monto) return;
@@ -232,7 +232,7 @@ async function cargarCatalogos() {
 }
 // Select «desde la lista de precios»: al elegir, llena descripción, precio,
 // tipo y categoría del renglón.
-const optsPrecios = () => cachePrecios.filter((p) => p.activo).map((p) => `<option value="${p.id}" data-desc="${esc(p.descripcion)}" data-precio="${p.precio}" data-tipo="${p.tipo}" data-cat="${esc(p.categoria || '')}">${p.tipo === 'refaccion' ? '🔩' : '🛠️'} ${esc(p.descripcion)}${p.categoria ? ' · ' + esc(p.categoria) : ''} · ${fmt(p.precio)}</option>`).join('');
+const optsPrecios = () => cachePrecios.filter((p) => p.activo).map((p) => `<option value="${p.id}" data-desc="${esc(p.descripcion)}" data-precio="${p.precio}" data-tipo="${p.tipo}" data-cat="${esc(p.categoria || '')}">${p.tipo === 'refaccion' ? 'Refacción' : 'Mano de obra'} ${esc(p.descripcion)}${p.categoria ? ' · ' + esc(p.categoria) : ''} · ${fmt(p.precio)}</option>`).join('');
 function aplicarPrecioLista(selId, campos) {
   const sel = $(selId); if (!sel || !sel.value) return;
   const op = sel.options[sel.selectedIndex];
@@ -249,7 +249,7 @@ async function vistaOrdenes() {
   const ordenes = await api('/api/ordenes');
   $('contenido').innerHTML = `
     <h2>Órdenes de trabajo</h2>
-    <details class="formulario"><summary>➕ Nueva orden (recepción)</summary>
+    <details class="formulario"><summary>+ Nueva orden (recepción)</summary>
       <div class="fila">
         <label>Cliente<select id="o-cliente" onchange="vehiculosDeCliente()">${opts(cacheClientes, 'id', 'nombre')}</select></label>
         <label>Vehículo<select id="o-vehiculo"></select></label>
@@ -312,18 +312,18 @@ async function abrirOrden(id) {
       <p><b>Falla reportada:</b> ${esc(o.falla_reportada || '—')}</p>
       <p><b>Diagnóstico:</b> ${esc(o.diagnostico || '—')}</p>
       <div class="fila">
-        <label>Mecánico asignado<select id="od-mecanico"><option value="">— sin asignar —</option>${(o.mecanicos && o.mecanicos.length ? o.mecanicos : cacheMecanicos).map((m) => `<option value="${m.id}" ${o.mecanico_id === m.id ? 'selected' : ''}>${m.sugerido ? '⭐ ' : ''}${esc(m.nombre)}${m.especialidad ? ' · ' + esc(m.especialidad) : ''}</option>`).join('')}</select></label>
+        <label>Mecánico asignado<select id="od-mecanico"><option value="">— sin asignar —</option>${(o.mecanicos && o.mecanicos.length ? o.mecanicos : cacheMecanicos).map((m) => `<option value="${m.id}" ${o.mecanico_id === m.id ? 'selected' : ''}>${m.sugerido ? '(especialista) ' : ''}${esc(m.nombre)}${m.especialidad ? ' · ' + esc(m.especialidad) : ''}</option>`).join('')}</select></label>
         <label>Diagnóstico<input id="od-diagnostico" value="${esc(o.diagnostico || '')}"></label>
         <label>Fecha compromiso<input id="od-compromiso" type="date" value="${esc(o.fecha_compromiso || '')}"></label>
         <span class="no-crece"><button class="btn" onclick="guardarOrden(${o.id})">Guardar cambios</button></span>
       </div>
-      ${o.tipo_predominante ? `<p class="nota">Tipo de trabajo predominante: <b>${esc(o.tipo_predominante)}</b> — los mecánicos de esa especialidad van primero (⭐).</p>` : ''}
+      ${o.tipo_predominante ? `<p class="nota">Tipo de trabajo predominante: <b>${esc(o.tipo_predominante)}</b> — los mecánicos de esa especialidad van primero.</p>` : ''}
       <div class="fila">
-        <label>🅿️ Estación asignada<select id="od-estacion"><option value="">— sin estación —</option>${cacheEstaciones.filter((e) => e.activa).map((e) => `<option value="${e.id}" ${o.estacion_id === e.id ? 'selected' : ''}>${esc(e.nombre)}${e.ocupada && e.orden_actual && e.orden_actual.orden_id !== o.id ? ' (ocupada por ' + esc(e.orden_actual.folio) + ')' : ''}</option>`).join('')}</select></label>
+        <label>Estación asignada<select id="od-estacion"><option value="">— sin estación —</option>${cacheEstaciones.filter((e) => e.activa).map((e) => `<option value="${e.id}" ${o.estacion_id === e.id ? 'selected' : ''}>${esc(e.nombre)}${e.ocupada && e.orden_actual && e.orden_actual.orden_id !== o.id ? ' (ocupada por ' + esc(e.orden_actual.folio) + ')' : ''}</option>`).join('')}</select></label>
         <span class="no-crece"><button class="btn" onclick="cambiarEstacion(${o.id})">Cambiar estación</button></span>
-        <span class="no-crece"><button class="btn btn-naranja" onclick="vistaDesglose('orden', ${o.id})">🧾 Desglose de trabajo</button></span>
+        <span class="no-crece"><button class="btn btn-naranja" onclick="vistaDesglose('orden', ${o.id})">Desglose de trabajo</button></span>
       </div>
-      ${o.camara_estacion ? `<div class="camara"><img data-camurl="${esc(o.camara_estacion.url_snapshot)}" class="cam-estacion" alt="" onerror="this.parentElement.remove()"><div class="pie"><span>📷 Cámara de la estación: ${esc(o.camara_estacion.nombre)} (foto desde la tablet, red local)</span></div></div>` : ''}
+      ${o.camara_estacion ? `<div class="camara"><img data-camurl="${esc(o.camara_estacion.url_snapshot)}" class="cam-estacion" alt="" onerror="this.parentElement.remove()"><div class="pie"><span>Cámara de la estación: ${esc(o.camara_estacion.nombre)} (foto desde la tablet, red local)</span></div></div>` : ''}
       ${o.movimientos_estacion && o.movimientos_estacion.length ? `<p class="nota">Movimientos de estación: ${o.movimientos_estacion.map((m) => `${m.tipo === 'liberada' ? 'liberó' : m.tipo} ${esc(m.estacion_nombre || '')} · ${fechaHora(m.created_at)} · ${esc(m.usuario || '')}`).join(' · ')}</p>` : ''}
       <h3>Cambiar estado</h3>
       <div class="acciones">${Object.keys(ESTADOS).filter((e) => e !== o.estado).map((e) => `<button class="btn btn-chico ${e === 'entregado' ? 'btn-verde' : ''} ${e === 'cancelada' ? 'btn-rojo' : ''}" onclick="cambiarEstado(${o.id}, '${e}')">${ESTADOS[e]}</button>`).join('')}</div>
@@ -332,11 +332,11 @@ async function abrirOrden(id) {
     <div class="panel"><h3>Renglones · ¿se hizo el trabajo?</h3>
       <table><tr><th>Tipo</th><th>Descripción</th><th class="derecha">Cant.</th><th class="derecha">Precio</th><th class="derecha">Importe</th><th>¿Hecho?</th><th></th></tr>
       ${o.renglones.map((r) => `<tr>
-        <td>${r.tipo === 'refaccion' ? '🔩 Refacción' : '🛠️ Mano de obra'}${r.categoria ? `<div class="nota">${esc(r.categoria)}</div>` : ''}</td><td>${esc(r.descripcion)}</td>
+        <td>${r.tipo === 'refaccion' ? 'Refacción' : 'Mano de obra'}${r.categoria ? `<div class="nota">${esc(r.categoria)}</div>` : ''}</td><td>${esc(r.descripcion)}</td>
         <td class="derecha">${r.cantidad}</td><td class="derecha">${fmt(r.precio_unitario)}</td>
         <td class="derecha monto">${fmt(r.cantidad * r.precio_unitario)}</td>
-        <td>${r.hecho === 1 ? `<span class="chip verde">✅ HECHO</span><div class="nota">${esc(r.hecho_por || '')}${r.hecho_nota ? ' · ' + esc(r.hecho_nota) : ''}</div>`
-          : r.hecho === 0 ? `<span class="chip rojo">❌ NO HECHO</span><div class="nota">${esc(r.hecho_por || '')}${r.hecho_nota ? ' · ' + esc(r.hecho_nota) : ''}</div>`
+        <td>${r.hecho === 1 ? `<span class="chip verde">HECHO</span><div class="nota">${esc(r.hecho_por || '')}${r.hecho_nota ? ' · ' + esc(r.hecho_nota) : ''}</div>`
+          : r.hecho === 0 ? `<span class="chip rojo">NO HECHO</span><div class="nota">${esc(r.hecho_por || '')}${r.hecho_nota ? ' · ' + esc(r.hecho_nota) : ''}</div>`
           : '<span class="chip amarillo">Sin marcar</span>'}</td>
         <td><div class="acciones">
           <button class="btn btn-chico btn-verde" onclick="marcarHecho(${o.id}, ${r.id}, true)">Hecho</button>
@@ -344,7 +344,7 @@ async function abrirOrden(id) {
           <button class="btn btn-chico" onclick="quitarRenglon(${o.id}, ${r.id})">Quitar</button></div></td></tr>`).join('')}
       </table>
       <div class="fila">
-        <label>🏷️ Desde la lista de precios<select id="r-lista" onchange="aplicarPrecioLista('r-lista', {desc:'r-desc', precio:'r-precio', tipo:'r-tipo', cat:'r-cat'})"><option value="">— elegir de la lista —</option>${optsPrecios()}</select></label>
+        <label>Desde la lista de precios<select id="r-lista" onchange="aplicarPrecioLista('r-lista', {desc:'r-desc', precio:'r-precio', tipo:'r-tipo', cat:'r-cat'})"><option value="">— elegir de la lista —</option>${optsPrecios()}</select></label>
         <label>Tipo<select id="r-tipo"><option value="mano_obra">Mano de obra</option><option value="refaccion">Refacción</option></select></label>
         <label>Tipo de trabajo / categoría<select id="r-cat"><option value="">— sin categoría —</option>${optsEspecialidades()}</select></label>
       </div>
@@ -370,7 +370,7 @@ async function abrirOrden(id) {
         <label>Método<select id="o-anticipo-metodo"><option>efectivo</option><option>tarjeta</option><option>transferencia</option></select></label>
         <span class="no-crece"><button class="btn" onclick="registrarAnticipo(${o.id})">Registrar anticipo</button></span>
       </div>
-      ${o.bitacora.length ? `<h3>Bitácora de este vehículo en esta orden</h3>${o.bitacora.map((b) => `<p>🚪 Entrada: ${fechaHora(b.entrada_at)} (recibió ${esc(b.recibe || '')}, km ${b.km_entrada ?? '—'}, gasolina ${esc(b.nivel_gasolina || '—')}) ${b.entrada_emergencia ? chipEmergencia(b.entrada_motivo, b.entrada_autorizo) : ''} ${b.salida_at ? `· Salida: ${fechaHora(b.salida_at)} (entregó ${esc(b.entrega || '')}) ${b.salida_emergencia ? chipEmergencia(b.salida_motivo, b.salida_autorizo) : ''}<br>🚪 <b>Retiro:</b> ${esc(b.salida_explicacion || '—')} · autorizó: ${esc(b.salida_autorizo || '—')}${b.satisfaccion ? `<br>📸 Satisfacción: ${esc(b.satisfaccion)}${b.satisfaccion_nota ? ' · ' + esc(b.satisfaccion_nota) : ''}${b.satisfaccion_omitida ? ' · foto omitida por admin: ' + esc(b.satisfaccion_motivo || '') : ''}` : ''}` : '· <b>Sigue dentro</b>'}</p>`).join('')}` : ''}
+      ${o.bitacora.length ? `<h3>Bitácora de este vehículo en esta orden</h3>${o.bitacora.map((b) => `<p>Entrada: ${fechaHora(b.entrada_at)} (recibió ${esc(b.recibe || '')}, km ${b.km_entrada ?? '—'}, gasolina ${esc(b.nivel_gasolina || '—')}) ${b.entrada_emergencia ? chipEmergencia(b.entrada_motivo, b.entrada_autorizo) : ''} ${b.salida_at ? `· Salida: ${fechaHora(b.salida_at)} (entregó ${esc(b.entrega || '')}) ${b.salida_emergencia ? chipEmergencia(b.salida_motivo, b.salida_autorizo) : ''}<br><b>Retiro:</b> ${esc(b.salida_explicacion || '—')} · autorizó: ${esc(b.salida_autorizo || '—')}${b.satisfaccion ? `<br>Satisfacción: ${esc(b.satisfaccion)}${b.satisfaccion_nota ? ' · ' + esc(b.satisfaccion_nota) : ''}${b.satisfaccion_omitida ? ' · foto omitida por admin: ' + esc(b.satisfaccion_motivo || '') : ''}` : ''}` : '· <b>Sigue dentro</b>'}</p>`).join('')}` : ''}
     </div>`;
   cargarFotos($('contenido'));
   document.querySelectorAll('img.cam-estacion').forEach((img) => { const u = img.dataset.camurl; if (u) img.src = u + (u.includes('?') ? '&' : '?') + '_t=' + Date.now(); });
@@ -403,16 +403,16 @@ async function pedirLiberacion(titulo) {
     let div = $('modal-liberacion');
     if (!div) { div = document.createElement('div'); div.id = 'modal-liberacion'; document.body.appendChild(div); }
     div.innerHTML = `<div class="modal-fondo"><div class="modal">
-      <h3>📸 ${esc(titulo || 'Liberación del vehículo')}</h3>
+      <h3>${esc(titulo || 'Liberación del vehículo')}</h3>
       <p class="nota">La liberación exige la <b>imagen de satisfacción</b>: la foto del cliente recibiendo su carro.</p>
       <label>Foto de satisfacción (cámara de la tablet)<input id="lib-foto" type="file" accept="image/*" capture="environment"></label>
       <div class="fila">
-        <label>Satisfacción del cliente<select id="lib-sat"><option value="satisfecho">😀 Satisfecho</option><option value="normal">😐 Normal</option><option value="inconforme">😠 Inconforme</option></select></label>
+        <label>Satisfacción del cliente<select id="lib-sat"><option value="satisfecho">Satisfecho</option><option value="normal">Normal</option><option value="inconforme">Inconforme</option></select></label>
         <label>Km de salida<input id="lib-km" type="number" min="0"></label>
       </div>
       <label>Nota (opcional)<input id="lib-nota" placeholder="Ej. el cliente revisó el carro y firmó de conformidad"></label>
       <label>Conformidad (texto, opcional)<input id="lib-conf"></label>
-      <div class="aviso aviso-amarillo">🚪 <b>Retiro del vehículo:</b> toda salida exige explicación, aunque solo haya entrado a revisión.</div>
+      <div class="aviso aviso-amarillo"><b>Retiro del vehículo:</b> toda salida exige explicación, aunque solo haya entrado a revisión.</div>
       <label>Explicación del retiro (OBLIGATORIA)<input id="lib-explicacion" placeholder="Ej. Trabajo terminado y entregado / Solo entró a revisión, se va sin reparación / El cliente no autorizó el trabajo"></label>
       <label>¿Quién autorizó el retiro?<input id="lib-autorizo" placeholder="Nombre (por defecto, tu usuario)"></label>
       ${yo && yo.rol === 'admin' ? `<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="lib-omitir" style="width:auto;min-height:0"> Soy admin y omito la foto</label>
@@ -420,7 +420,7 @@ async function pedirLiberacion(titulo) {
       ${fuera ? `<div class="aviso aviso-rojo">⏰ Fuera del horario de acceso (${esc(cfg.inicio)}–${esc(cfg.fin)}): esta salida es una <b>EMERGENCIA</b>.</div>
       <label>Motivo de la emergencia (obligatorio)<input id="lib-emergencia" placeholder="Texto corto"></label>` : ''}
       <div class="acciones">
-        <button class="btn btn-verde grande" onclick="confirmarLiberacion()">✔ Liberar vehículo</button>
+        <button class="btn btn-verde grande" onclick="confirmarLiberacion()">Liberar vehículo</button>
         <button class="btn grande" onclick="cancelarLiberacion()">Cancelar</button>
       </div>
     </div></div>`;
@@ -511,7 +511,7 @@ async function vistaCotizaciones() {
   const lista = await api('/api/cotizaciones');
   $('contenido').innerHTML = `
     <h2>Cotizaciones</h2>
-    <details class="formulario"><summary>➕ Nueva cotización</summary>
+    <details class="formulario"><summary>+ Nueva cotización</summary>
       <div class="fila">
         <label>Cliente<select id="c-cliente" onchange="vehiculosDeClienteCot()">${opts(cacheClientes, 'id', 'nombre')}</select></label>
         <label>Vehículo<select id="c-vehiculo"></select></label>
@@ -549,13 +549,13 @@ async function abrirCotizacion(id) {
       <p>Estado: <span class="chip">${esc(c.estado)}</span> · Total: <b>${fmt(c.total)}</b></p>
       <div class="acciones">
         ${['borrador', 'enviada', 'aprobada', 'rechazada'].filter((e) => e !== c.estado).map((e) => `<button class="btn btn-chico" onclick="estadoCotizacion(${c.id}, '${e}')">Marcar ${e}</button>`).join('')}
-        ${c.estado === 'aprobada' ? `<button class="btn btn-naranja" onclick="convertirCotizacion(${c.id})">➡️ Convertir en orden de trabajo</button>` : ''}
-        <button class="btn" onclick="vistaDesglose('cotizacion', ${c.id})">🧾 Desglose de trabajo</button>
+        ${c.estado === 'aprobada' ? `<button class="btn btn-naranja" onclick="convertirCotizacion(${c.id})">Convertir en orden de trabajo</button>` : ''}
+        <button class="btn" onclick="vistaDesglose('cotizacion', ${c.id})">Desglose de trabajo</button>
       </div>
       <table><tr><th>Tipo</th><th>Descripción</th><th class="derecha">Cant.</th><th class="derecha">Precio</th><th class="derecha">Importe</th><th></th></tr>
-      ${c.renglones.map((r) => `<tr><td>${r.tipo === 'refaccion' ? '🔩 Refacción' : '🛠️ Mano de obra'}</td><td>${esc(r.descripcion)}</td><td class="derecha">${r.cantidad}</td><td class="derecha">${fmt(r.precio_unitario)}</td><td class="derecha monto">${fmt(r.cantidad * r.precio_unitario)}</td><td><button class="btn btn-chico" onclick="quitarRenglonCot(${c.id}, ${r.id})">Quitar</button></td></tr>`).join('')}</table>
+      ${c.renglones.map((r) => `<tr><td>${r.tipo === 'refaccion' ? 'Refacción' : 'Mano de obra'}</td><td>${esc(r.descripcion)}</td><td class="derecha">${r.cantidad}</td><td class="derecha">${fmt(r.precio_unitario)}</td><td class="derecha monto">${fmt(r.cantidad * r.precio_unitario)}</td><td><button class="btn btn-chico" onclick="quitarRenglonCot(${c.id}, ${r.id})">Quitar</button></td></tr>`).join('')}</table>
       <div class="fila">
-        <label>🏷️ Desde la lista de precios<select id="cr-lista" onchange="aplicarPrecioLista('cr-lista', {desc:'cr-desc', precio:'cr-precio', tipo:'cr-tipo', cat:'cr-cat'})"><option value="">— elegir de la lista —</option>${optsPrecios()}</select></label>
+        <label>Desde la lista de precios<select id="cr-lista" onchange="aplicarPrecioLista('cr-lista', {desc:'cr-desc', precio:'cr-precio', tipo:'cr-tipo', cat:'cr-cat'})"><option value="">— elegir de la lista —</option>${optsPrecios()}</select></label>
         <label>Tipo<select id="cr-tipo"><option value="mano_obra">Mano de obra</option><option value="refaccion">Refacción</option></select></label>
         <label>Tipo de trabajo / categoría<select id="cr-cat"><option value="">— sin categoría —</option>${optsEspecialidades()}</select></label>
       </div>
@@ -604,7 +604,7 @@ async function vistaCotRefacciones() {
   const ords = await api('/api/ordenes');
   $('contenido').innerHTML = `
     <h2>Cotización de refacciones</h2>
-    <details class="formulario"><summary>➕ Cotizar una refacción</summary>
+    <details class="formulario"><summary>+ Cotizar una refacción</summary>
       <div class="fila">
         <label>Refacción<input id="cf-nombre" placeholder="Ej. Bomba de agua"></label>
         <label>Descripción / aplicación<input id="cf-desc" placeholder="Ej. Versa 2020 motor 1.6"></label>
@@ -612,11 +612,11 @@ async function vistaCotRefacciones() {
       </div>
     </details>
     ${lista.map((cr) => `<div class="panel">
-      <h3>🔩 ${esc(cr.nombre)} <span class="chip">${esc(cr.estado)}</span></h3>
+      <h3>${esc(cr.nombre)} <span class="chip">${esc(cr.estado)}</span></h3>
       <p class="nota">${esc(cr.descripcion || '')}</p>
       <table><tr><th>Proveedor</th><th class="derecha">Precio</th><th>Disponibilidad</th><th>Entrega</th><th></th></tr>
       ${cr.opciones.map((op) => `<tr ${op.elegida ? 'style="background:#d9f2e2"' : ''}><td>${esc(op.proveedor)}</td><td class="derecha monto">${fmt(op.precio)}</td><td>${esc(op.disponibilidad || '')}</td><td>${esc(op.tiempo_entrega || '')}</td>
-        <td>${op.elegida ? '<span class="chip verde">⭐ Elegida</span>' : `<button class="btn btn-chico" onclick="elegirOpcion(${cr.id}, ${op.id})">Elegir</button>`}</td></tr>`).join('')}</table>
+        <td>${op.elegida ? '<span class="chip verde">Elegida</span>' : `<button class="btn btn-chico" onclick="elegirOpcion(${cr.id}, ${op.id})">Elegir</button>`}</td></tr>`).join('')}</table>
       <div class="fila">
         <label>Proveedor<input id="op-prov-${cr.id}"></label>
         <label>Precio<input id="op-precio-${cr.id}" type="number" min="0" step="any"></label>
@@ -670,14 +670,14 @@ async function vistaClientes() {
   const vehiculos = await api('/api/vehiculos');
   $('contenido').innerHTML = `
     <h2>Clientes y vehículos</h2>
-    <details class="formulario"><summary>➕ Nuevo cliente</summary>
+    <details class="formulario"><summary>+ Nuevo cliente</summary>
       <div class="fila">
         <label>Nombre<input id="cl-nombre"></label><label>Teléfono<input id="cl-tel"></label>
         <label>Correo<input id="cl-correo" type="email"></label>
         <span class="no-crece"><button class="btn btn-naranja" onclick="crearCliente()">Guardar cliente</button></span>
       </div>
     </details>
-    <details class="formulario"><summary>➕ Nuevo vehículo</summary>
+    <details class="formulario"><summary>+ Nuevo vehículo</summary>
       <div class="fila">
         <label>Cliente<select id="v-cliente">${opts(clientes, 'id', 'nombre')}</select></label>
         <label>Marca<input id="v-marca" list="lista-modelos"></label>
@@ -692,9 +692,9 @@ async function vistaClientes() {
       <datalist id="lista-modelos"></datalist>
     </details>
     ${clientes.map((c) => `<div class="panel">
-      <h3>👤 ${esc(c.nombre)}</h3><p class="nota">${esc(c.telefono || '')} ${c.correo ? '· ' + esc(c.correo) : ''}
+      <h3>${esc(c.nombre)}</h3><p class="nota">${esc(c.telefono || '')} ${c.correo ? '· ' + esc(c.correo) : ''}
         <button class="btn btn-chico" onclick="verEstadoCuenta(${c.id})">Estado de cuenta</button></p>
-      ${vehiculos.filter((v) => v.cliente_id === c.id).map((v) => `<p>🚗 <b>${esc(`${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}`)}</b> · ${esc(v.placas || 'sin placas')} · ${esc(v.color || '')} · km ${v.kilometraje ?? '—'}
+      ${vehiculos.filter((v) => v.cliente_id === c.id).map((v) => `<p><b>${esc(`${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}`)}</b> · ${esc(v.placas || 'sin placas')} · ${esc(v.color || '')} · km ${v.kilometraje ?? '—'}
         ${v.en_taller ? '<span class="chip naranja">En el taller</span>' : ''}
         <button class="btn btn-chico" onclick="verHistorial(${v.id})">Historial</button></p>`).join('') || '<p class="nota">Sin vehículos.</p>'}
     </div>`).join('')}
@@ -718,9 +718,9 @@ async function verHistorial(vehiculoId) {
   const h = await api(`/api/vehiculos/${vehiculoId}/historial`);
   $('zona-cliente').innerHTML = `<div class="panel"><h3>Historial · ${esc(`${h.vehiculo.marca || ''} ${h.vehiculo.modelo || ''} ${h.vehiculo.anio || ''} · ${h.vehiculo.placas || ''}`)}</h3>
     ${h.ordenes.map((o) => `<h4>${esc(o.folio)} · ${chipEstado(o.estado)} · ${fmt(o.total)}</h4>
-      <ul>${o.renglones.map((r) => `<li>${esc(r.descripcion)} — ${r.hecho === 1 ? '✅ hecho' : r.hecho === 0 ? '❌ no hecho' + (r.hecho_nota ? ' (' + esc(r.hecho_nota) + ')' : '') : 'sin marcar'}</li>`).join('')}</ul>`).join('') || '<p class="nota">Sin órdenes todavía.</p>'}
+      <ul>${o.renglones.map((r) => `<li>${esc(r.descripcion)} — ${r.hecho === 1 ? 'hecho' : r.hecho === 0 ? 'no hecho' + (r.hecho_nota ? ' (' + esc(r.hecho_nota) + ')' : '') : 'sin marcar'}</li>`).join('')}</ul>`).join('') || '<p class="nota">Sin órdenes todavía.</p>'}
     <h4>Entradas y salidas</h4>
-    ${h.bitacora.map((b) => `<p>🚪 ${fechaHora(b.entrada_at)} → ${b.salida_at ? fechaHora(b.salida_at) : 'sigue dentro'} · estancia ${b.estancia_horas !== null ? b.estancia_horas + ' h' : '—'}</p>`).join('') || '<p class="nota">Sin movimientos.</p>'}
+    ${h.bitacora.map((b) => `<p>${fechaHora(b.entrada_at)} → ${b.salida_at ? fechaHora(b.salida_at) : 'sigue dentro'} · estancia ${b.estancia_horas !== null ? b.estancia_horas + ' h' : '—'}</p>`).join('') || '<p class="nota">Sin movimientos.</p>'}
   </div>`;
   $('zona-cliente').scrollIntoView({ behavior: 'smooth' });
 }
@@ -741,7 +741,7 @@ async function vistaModelos() {
   const modelos = await api('/api/modelos');
   $('contenido').innerHTML = `
     <h2>Modelos de vehículos</h2>
-    <details class="formulario" open><summary>➕ Agregar marca / modelo</summary>
+    <details class="formulario" open><summary>+ Agregar marca / modelo</summary>
       <div class="fila"><label>Marca<input id="m-marca" placeholder="Ej. Nissan"></label>
       <label>Modelo<input id="m-modelo" placeholder="Ej. Versa"></label>
       <span class="no-crece"><button class="btn btn-naranja" onclick="crearModelo()">Guardar</button></span></div>
@@ -762,7 +762,7 @@ async function vistaInventario() {
   const inv = await api('/api/inventario');
   $('contenido').innerHTML = `
     <h2>Inventario</h2>
-    <details class="formulario"><summary>➕ Nueva refacción / consumible</summary>
+    <details class="formulario"><summary>+ Nueva refacción / consumible</summary>
       <div class="fila">
         <label>Nombre<input id="i-nombre"></label><label>SKU / código<input id="i-sku"></label>
         <label>Proveedor<input id="i-prov"></label>
@@ -778,7 +778,7 @@ async function vistaInventario() {
     <div class="panel"><table>
       <tr><th>Refacción</th><th>SKU</th><th class="derecha">Costo</th><th class="derecha">Precio</th><th class="derecha">Existencia</th><th>Mínimo</th><th>Proveedor</th><th></th></tr>
       ${inv.map((i) => `<tr ${i.bajo_minimo ? 'style="background:#fde3e4"' : ''}>
-        <td><b>${esc(i.nombre)}</b> ${i.bajo_minimo ? '<span class="chip rojo">⚠ Bajo mínimo</span>' : ''}</td>
+        <td><b>${esc(i.nombre)}</b> ${i.bajo_minimo ? '<span class="chip rojo">Bajo mínimo</span>' : ''}</td>
         <td>${esc(i.sku || '')}</td><td class="derecha">${fmt(i.costo)}</td><td class="derecha">${fmt(i.precio)}</td>
         <td class="derecha"><b>${i.existencia}</b></td><td>${i.minimo}</td><td>${esc(i.proveedor || '')}</td>
         <td><div class="acciones">
@@ -808,7 +808,7 @@ async function movInventario(id, tipo) {
 async function verMovsInventario(id) {
   const movs = await api(`/api/inventario/${id}/movimientos`);
   $('zona-inv').innerHTML = `<div class="panel"><h3>Movimientos</h3>
-    ${movs.map((m) => `<p>${m.tipo === 'entrada' ? '⬆️' : '⬇️'} ${fechaHora(m.created_at)} · ${m.cantidad} · ${esc(m.motivo || '')} ${m.orden_id ? '· orden #' + m.orden_id : ''}</p>`).join('') || '<p class="nota">Sin movimientos.</p>'}</div>`;
+    ${movs.map((m) => `<p>${m.tipo === 'entrada' ? '↑' : '↓'} ${fechaHora(m.created_at)} · ${m.cantidad} · ${esc(m.motivo || '')} ${m.orden_id ? '· orden #' + m.orden_id : ''}</p>`).join('') || '<p class="nota">Sin movimientos.</p>'}</div>`;
 }
 
 // -------------------------------- dinero ------------------------------------
@@ -825,7 +825,7 @@ async function vistaDinero() {
       <div class="tarjeta"><div class="titulo">Corte de hoy</div><div class="cifra">${fmt(corte.total_ingresos - corte.total_egresos)}</div>
         <div class="nota">Ingresos ${fmt(corte.total_ingresos)} · Egresos ${fmt(corte.total_egresos)}</div></div>
     </div>
-    <details class="formulario"><summary>➕ Registrar movimiento</summary>
+    <details class="formulario"><summary>+ Registrar movimiento</summary>
       <div class="fila">
         <label>Tipo<select id="d-tipo"><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select></label>
         <label>Concepto<input id="d-concepto"></label>
@@ -840,7 +840,7 @@ async function vistaDinero() {
     </details>
     <div class="panel"><h3>Movimientos de ${esc(d.mes)}</h3><table>
       <tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Categoría</th><th>Método</th><th class="derecha">Monto</th><th></th></tr>
-      ${d.movimientos.map((m) => `<tr><td>${esc(m.fecha)}</td><td>${m.tipo === 'ingreso' ? '🟢 Ingreso' : '🔴 Egreso'}</td><td>${esc(m.concepto)}</td><td>${esc(m.categoria || '')}</td><td>${esc(m.metodo)}</td><td class="derecha monto">${fmt(m.monto)}</td>
+      ${d.movimientos.map((m) => `<tr><td>${esc(m.fecha)}</td><td>${m.tipo === 'ingreso' ? '<span class="punto p-verde"></span>Ingreso' : '<span class="punto p-rojo"></span>Egreso'}</td><td>${esc(m.concepto)}</td><td>${esc(m.categoria || '')}</td><td>${esc(m.metodo)}</td><td class="derecha monto">${fmt(m.monto)}</td>
         <td><button class="btn btn-chico" onclick="borrarMovimiento(${m.id})">Borrar</button></td></tr>`).join('')}
     </table></div>`;
 }
@@ -878,7 +878,7 @@ async function vistaConciliacion() {
   const deps = await api('/api/depositos');
   $('contenido').innerHTML = `
     <h2>Conciliación de depósitos</h2>
-    <details class="formulario"><summary>➕ Registrar depósito / transferencia recibida</summary>
+    <details class="formulario"><summary>+ Registrar depósito / transferencia recibida</summary>
       <div class="fila">
         <label>Fecha<input id="dep-fecha" type="date"></label>
         <label>Banco / cuenta<input id="dep-banco" placeholder="Ej. BBVA ··1234"></label>
@@ -888,13 +888,13 @@ async function vistaConciliacion() {
       </div>
     </details>
     <div class="panel"><h3>Depósitos sin casar (${c.depositos_sin_casar.length})</h3>
-      ${c.depositos_sin_casar.map((d) => `<p>🏦 ${esc(d.fecha)} · ${esc(d.banco || '')} · <b>${fmt(d.monto)}</b> · ref. ${esc(d.referencia || '—')}
+      ${c.depositos_sin_casar.map((d) => `<p>${esc(d.fecha)} · ${esc(d.banco || '')} · <b>${fmt(d.monto)}</b> · ref. ${esc(d.referencia || '—')}
         ${c.pagos_sin_deposito.length ? `<select id="casar-${d.id}">${c.pagos_sin_deposito.map((p) => `<option value="${p.id}">${esc(p.fecha)} · ${esc(p.cliente_nombre || '')} · ${esc(p.concepto || '')} · ${fmt(p.monto)}</option>`).join('')}</select>
         <button class="btn btn-chico btn-verde" onclick="casarDeposito(${d.id})">Casar con el pago</button>` : ''}</p>`).join('') || '<p class="nota">Ninguno.</p>'}
       <h3>Pagos (transferencia/tarjeta) sin depósito (${c.pagos_sin_deposito.length})</h3>
-      ${c.pagos_sin_deposito.map((p) => `<p>💳 ${esc(p.fecha)} · ${esc(p.cliente_nombre || '')} · ${esc(p.concepto || '')} · <b>${fmt(p.monto)}</b> · ${esc(p.metodo)}</p>`).join('') || '<p class="nota">Ninguno.</p>'}
+      ${c.pagos_sin_deposito.map((p) => `<p>${esc(p.fecha)} · ${esc(p.cliente_nombre || '')} · ${esc(p.concepto || '')} · <b>${fmt(p.monto)}</b> · ${esc(p.metodo)}</p>`).join('') || '<p class="nota">Ninguno.</p>'}
       <h3>Conciliados</h3>
-      ${deps.filter((d) => d.conciliado).map((d) => `<p>✅ ${esc(d.fecha)} · ${esc(d.banco || '')} · depósito ${fmt(d.monto)} vs pago ${fmt(d.pago ? d.pago.monto : 0)}
+      ${deps.filter((d) => d.conciliado).map((d) => `<p>${esc(d.fecha)} · ${esc(d.banco || '')} · depósito ${fmt(d.monto)} vs pago ${fmt(d.pago ? d.pago.monto : 0)}
         ${Math.abs(d.diferencia || 0) > 0.005 ? `<span class="chip rojo">Diferencia ${fmt(d.diferencia)}</span>` : '<span class="chip verde">Cuadra</span>'}
         <button class="btn btn-chico" onclick="descasarDeposito(${d.id})">Descasar</button></p>`).join('') || '<p class="nota">Ninguno todavía.</p>'}
     </div>`;
@@ -929,14 +929,14 @@ async function vistaBitacora() {
   $('contenido').innerHTML = `
     <h2>Entradas y salidas</h2>
     <div class="panel">
-      <h3>📷 Con la cámara de acceso (lee la placa y propone)</h3>
+      <h3>Con la cámara de acceso (lee la placa y propone)</h3>
       <div class="acciones">
         <button class="btn btn-naranja grande" style="flex:1" onclick="flujoPlaca('entrada')">Registrar ENTRADA con cámara</button>
         <button class="btn btn-verde grande" style="flex:1" onclick="flujoPlaca('salida')">Registrar SALIDA con cámara</button>
       </div>
       <div id="zona-placa"></div>
     </div>
-    <details class="formulario"><summary>➕ Entrada manual (sin cámara)</summary>
+    <details class="formulario"><summary>+ Entrada manual (sin cámara)</summary>
       <div class="fila">
         <label>Vehículo<select id="b-vehiculo">${cacheVehiculos.map((v) => `<option value="${v.id}">${esc(`${v.marca || ''} ${v.modelo || ''} · ${v.placas || 'sin placas'} · ${v.cliente_nombre}`)}</option>`).join('')}</select></label>
         <label>Km de entrada<input id="b-km" type="number"></label>
@@ -946,24 +946,24 @@ async function vistaBitacora() {
       </div>
     </details>
     <div class="panel"><h3>Dentro del taller ahora (${abiertas.length})</h3>
-      ${abiertas.map((b) => `<p>🚗 <b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · entró ${fechaHora(b.entrada_at)} · ${esc(b.orden_folio || 'sin orden')}
-        <button class="btn btn-chico" onclick="capturarEvidencia(${b.id})">📷 Capturar de cámara</button>
+      ${abiertas.map((b) => `<p><b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · entró ${fechaHora(b.entrada_at)} · ${esc(b.orden_folio || 'sin orden')}
+        <button class="btn btn-chico" onclick="capturarEvidencia(${b.id})">Capturar de cámara</button>
         <button class="btn btn-chico btn-verde" onclick="salidaManual(${b.id})">Registrar salida</button></p>`).join('') || '<p class="nota">Nadie adentro.</p>'}
     </div>
     <div class="panel"><h3>Movimientos de hoy</h3>
       ${delDia.map((b) => `<div style="margin-bottom:12px">
         <b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · ${esc(b.orden_folio || 'sin orden')}<br>
-        🚪 Entrada ${fechaHora(b.entrada_at)} · recibió ${esc(b.recibe || '')} · km ${b.km_entrada ?? '—'} · gasolina ${esc(b.nivel_gasolina || '—')}
+        Entrada ${fechaHora(b.entrada_at)} · recibió ${esc(b.recibe || '')} · km ${b.km_entrada ?? '—'} · gasolina ${esc(b.nivel_gasolina || '—')}
         ${b.entrada_emergencia ? '<br>' + chipEmergencia(b.entrada_motivo, b.entrada_autorizo) : b.entrada_fuera_horario ? '<br><span class="chip amarillo">fuera de horario</span>' : ''}
-        ${b.salida_at ? `<br>🏁 Salida ${fechaHora(b.salida_at)} · entregó ${esc(b.entrega || '')} · km ${b.km_salida ?? '—'} · conformidad: ${esc(b.conformidad || '—')} · estancia ${b.estancia_horas} h
+        ${b.salida_at ? `<br>Salida ${fechaHora(b.salida_at)} · entregó ${esc(b.entrega || '')} · km ${b.km_salida ?? '—'} · conformidad: ${esc(b.conformidad || '—')} · estancia ${b.estancia_horas} h
         ${b.salida_emergencia ? '<br>' + chipEmergencia(b.salida_motivo, b.salida_autorizo) : ''}
-        <br>🚪 <b>Retiro:</b> ${esc(b.salida_explicacion || '—')} · autorizó: ${esc(b.salida_autorizo || '—')}
-        ${b.satisfaccion ? `<br>📸 Satisfacción: ${esc(b.satisfaccion)}${b.satisfaccion_nota ? ' · ' + esc(b.satisfaccion_nota) : ''}` : ''}` : '<br><b>Sigue dentro</b>'}
+        <br><b>Retiro:</b> ${esc(b.salida_explicacion || '—')} · autorizó: ${esc(b.salida_autorizo || '—')}
+        ${b.satisfaccion ? `<br>Satisfacción: ${esc(b.satisfaccion)}${b.satisfaccion_nota ? ' · ' + esc(b.satisfaccion_nota) : ''}` : ''}` : '<br><b>Sigue dentro</b>'}
         ${b.fotos && b.fotos.length ? `<div class="fotos">${b.fotos.map((f) => `<img data-foto="${f.id}">`).join('')}</div>` : ''}
       </div>`).join('') || '<p class="nota">Sin movimientos hoy.</p>'}
     </div>
     <div class="panel"><h3>Personal de hoy · entrada / salida</h3>
-      ${personal.mecanicos.map((x) => `<p>🧑‍🔧 <b>${esc(x.mecanico.nombre)}</b> ·
+      ${personal.mecanicos.map((x) => `<p><b>${esc(x.mecanico.nombre)}</b> ·
         ${x.estado === 'adentro' ? '<span class="chip verde">Adentro desde ' + fechaHora(x.registro.entrada_at) + '</span>' : x.estado === 'salio' ? '<span class="chip">Salió ' + fechaHora(x.registro.salida_at) + '</span>' : '<span class="chip amarillo">Sin registro</span>'}
         ${x.estado !== 'adentro' ? `<button class="btn btn-chico btn-verde" onclick="marcarPersonal(${x.mecanico.id}, 'entrada')">Marcar entrada</button>` : ''}
         ${x.estado === 'adentro' ? `<button class="btn btn-chico btn-rojo" onclick="marcarPersonal(${x.mecanico.id}, 'salida')">Marcar salida</button>` : ''}
@@ -1041,7 +1041,7 @@ async function procesarFotoPlaca(foto) {
         <label>Placa leída — confírmala o corrígela<input id="placa-confirmada" value="${esc(r.placa_propuesta)}" style="text-transform:uppercase;font-size:1.3em;font-weight:700"></label>
         <label>Km ${placaModo === 'entrada' ? 'de entrada' : 'de salida'}<input id="placa-km" type="number"></label>
         ${placaModo === 'entrada' ? '<label>Nivel de gasolina<input id="placa-gas" placeholder="Ej. 1/2"></label>' : '<label>Conformidad<input id="placa-conf"></label>'}
-        <span class="no-crece"><button class="btn ${placaModo === 'entrada' ? 'btn-naranja' : 'btn-verde'} grande" onclick="confirmarPlaca()">✔ Confirmar y registrar ${placaModo.toUpperCase()}</button></span>
+        <span class="no-crece"><button class="btn ${placaModo === 'entrada' ? 'btn-naranja' : 'btn-verde'} grande" onclick="confirmarPlaca()">Confirmar y registrar ${placaModo.toUpperCase()}</button></span>
       </div>
       <p class="nota">La placa NUNCA se guarda sin tu confirmación.</p>`;
   } catch (e) { falla(e); }
@@ -1091,18 +1091,18 @@ async function vistaCierre() {
   const r = c.reporte;
   const seccionMovs = (titulo, arr, tipo) => `
     <h3>${titulo} (${arr.length})</h3>
-    ${arr.map((b) => `<p>🚗 <b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · ${esc(b.orden_folio || 'sin orden')} ·
-      ${tipo === 'entrada' ? 'entró ' + fechaHora(b.entrada_at) + ' · recibió ' + esc(b.recibe || '') + (b.entrada_emergencia ? '<br>' + chipEmergencia(b.entrada_motivo, b.entrada_autorizo) : '') : 'salió ' + fechaHora(b.salida_at) + ' · entregó ' + esc(b.entrega || '') + ' · estancia ' + (b.estancia_horas ?? '—') + ' h' + (b.salida_emergencia ? '<br>' + chipEmergencia(b.salida_motivo, b.salida_autorizo) : '') + (b.salida_explicacion ? '<br>🚪 Retiro: ' + esc(b.salida_explicacion) + ' · autorizó: ' + esc(b.salida_autorizo || '—') : '')}
+    ${arr.map((b) => `<p><b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · ${esc(b.orden_folio || 'sin orden')} ·
+      ${tipo === 'entrada' ? 'entró ' + fechaHora(b.entrada_at) + ' · recibió ' + esc(b.recibe || '') + (b.entrada_emergencia ? '<br>' + chipEmergencia(b.entrada_motivo, b.entrada_autorizo) : '') : 'salió ' + fechaHora(b.salida_at) + ' · entregó ' + esc(b.entrega || '') + ' · estancia ' + (b.estancia_horas ?? '—') + ' h' + (b.salida_emergencia ? '<br>' + chipEmergencia(b.salida_motivo, b.salida_autorizo) : '') + (b.salida_explicacion ? '<br>Retiro: ' + esc(b.salida_explicacion) + ' · autorizó: ' + esc(b.salida_autorizo || '—') : '')}
       ${b.fotos && b.fotos.length ? `<span class="fotos">${b.fotos.map((f) => `<img data-foto="${f.id}" style="width:110px;height:80px">`).join('')}</span>` : ''}</p>`).join('') || '<p class="nota">Ninguno.</p>'}`;
   $('contenido').innerHTML = `
     <h2>${esc(r.negocio || negocioNombre)}</h2>
-    <h2>🌙 Cierre del día · ${esc(fecha)}</h2>
+    <h2>Cierre del día · ${esc(fecha)}</h2>
     ${cfg.sugerir_cierre ? '<div class="aviso aviso-amarillo no-imprimir">⏰ La ventana de acceso terminó (' + esc(cfg.fin) + '): es hora de generar el cierre del día.</div>' : ''}
     <div class="fila no-imprimir">
       <label>Fecha<input id="cierre-fecha" type="date" value="${esc(fecha)}"></label>
       <span class="no-crece"><button class="btn" onclick="vistaCierre()">Ver</button></span>
       <span class="no-crece"><button class="btn btn-naranja" onclick="generarCierre('${esc(fecha)}')">Generar y guardar cierre</button></span>
-      <span class="no-crece"><button class="btn" onclick="window.print()">🖨️ Imprimir / compartir</button></span>
+      <span class="no-crece"><button class="btn" onclick="window.print()">Imprimir / compartir</button></span>
     </div>
     <div class="panel no-imprimir"><h3>⏰ Horario de acceso (ventana diurna)</h3>
       <p class="nota">Ventana actual: <b>${esc(cfg.inicio)} – ${esc(cfg.fin)}</b> · Ahora: ${cfg.en_ventana_ahora ? 'DENTRO de la ventana' : 'FUERA de la ventana (solo emergencias con motivo)'} · El cierre se genera a las ${esc(cfg.fin)} / al cerrar la ventana.</p>
@@ -1113,22 +1113,22 @@ async function vistaCierre() {
       </div>` : '<p class="nota">Solo el admin cambia el horario.</p>'}
     </div>
     <p class="nota">${c.guardado ? 'Cierre guardado por ' + esc(c.generado_por || '') + ' el ' + fechaHora(c.created_at) : 'Vista en vivo (todavía no guardada como cierre).'}</p>
-    <div class="panel">${seccionMovs('🚪 Vehículos que ENTRARON', r.entraron, 'entrada')}</div>
-    <div class="panel">${seccionMovs('🏁 Vehículos que SALIERON', r.salieron, 'salida')}</div>
-    ${r.emergencias && r.emergencias.length ? `<div class="panel" style="border:2px solid #e5484d"><h3>🚨 EMERGENCIAS fuera de horario (${r.emergencias.length})</h3>
-      ${r.emergencias.map((e) => `<p>🚨 <b>${esc(e.tipo === 'entrada' ? 'ENTRADA' : 'SALIDA')}</b> · ${esc(e.vehiculo_texto)} · ${esc(e.cliente_nombre)} · ${fechaHora(e.hora)}<br>Motivo: <b>${esc(e.motivo)}</b> · autorizó/registró: ${esc(e.autorizo)}</p>`).join('')}
+    <div class="panel">${seccionMovs('Vehículos que ENTRARON', r.entraron, 'entrada')}</div>
+    <div class="panel">${seccionMovs('Vehículos que SALIERON', r.salieron, 'salida')}</div>
+    ${r.emergencias && r.emergencias.length ? `<div class="panel" style="border:2px solid #e5484d"><h3>EMERGENCIAS fuera de horario (${r.emergencias.length})</h3>
+      ${r.emergencias.map((e) => `<p><b>${esc(e.tipo === 'entrada' ? 'ENTRADA' : 'SALIDA')}</b> · ${esc(e.vehiculo_texto)} · ${esc(e.cliente_nombre)} · ${fechaHora(e.hora)}<br>Motivo: <b>${esc(e.motivo)}</b> · autorizó/registró: ${esc(e.autorizo)}</p>`).join('')}
     </div>` : ''}
-    <div class="panel"><h3>🚪 Retiros del día con su explicación (${(r.retiros || []).length})</h3>
-      ${(r.retiros || []).map((x) => `<p>🚗 <b>${esc(x.vehiculo_texto)}</b> · ${esc(x.cliente_nombre)} · salió ${fechaHora(x.salida_at)}${x.trabajo_inconcluso ? ' · <span class="chip amarillo">trabajo no terminado</span>' : ''}<br>Explicación: <b>${esc(x.explicacion || '—')}</b> · autorizó: ${esc(x.autorizo || '—')}</p>`).join('') || '<p class="nota">Sin retiros hoy.</p>'}
+    <div class="panel"><h3>Retiros del día con su explicación (${(r.retiros || []).length})</h3>
+      ${(r.retiros || []).map((x) => `<p><b>${esc(x.vehiculo_texto)}</b> · ${esc(x.cliente_nombre)} · salió ${fechaHora(x.salida_at)}${x.trabajo_inconcluso ? ' · <span class="chip amarillo">trabajo no terminado</span>' : ''}<br>Explicación: <b>${esc(x.explicacion || '—')}</b> · autorizó: ${esc(x.autorizo || '—')}</p>`).join('') || '<p class="nota">Sin retiros hoy.</p>'}
     </div>
-    <div class="panel"><h3>🌙 Vehículos que PERNOCTAN (${r.pernoctan.length})</h3>
-      ${r.pernoctan.map((b) => `<p>🚗 <b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · ${esc(b.orden_folio || 'sin orden')} · orden: ${esc(b.orden_estado || '—')} · 🅿️ estación: <b>${esc(b.estacion_nombre || 'sin estación')}</b> · dentro desde ${fechaHora(b.entrada_at)} · <b>${b.dias_estancia} día(s) de estancia</b></p>`).join('') || '<p class="nota">Ninguno.</p>'}
+    <div class="panel"><h3>Vehículos que PERNOCTAN (${r.pernoctan.length})</h3>
+      ${r.pernoctan.map((b) => `<p><b>${esc(b.vehiculo_texto)}</b> · ${esc(b.cliente_nombre)} · ${esc(b.orden_folio || 'sin orden')} · orden: ${esc(b.orden_estado || '—')} · estación: <b>${esc(b.estacion_nombre || 'sin estación')}</b> · dentro desde ${fechaHora(b.entrada_at)} · <b>${b.dias_estancia} día(s) de estancia</b></p>`).join('') || '<p class="nota">Ninguno.</p>'}
     </div>
-    <div class="panel"><h3>🧑‍🔧 Personal</h3>
-      ${r.personal_dentro.length ? `<div class="aviso aviso-amarillo">Siguen dentro: ${r.personal_dentro.map((p) => esc(p.mecanico_nombre)).join(', ')}</div>` : '<p class="exito">Todo el personal marcó salida. ✔</p>'}
+    <div class="panel"><h3>Personal</h3>
+      ${r.personal_dentro.length ? `<div class="aviso aviso-amarillo">Siguen dentro: ${r.personal_dentro.map((p) => esc(p.mecanico_nombre)).join(', ')}</div>` : '<p class="exito">Todo el personal marcó salida. </p>'}
       ${r.personal.map((p) => `<p>${esc(p.mecanico_nombre)} · entrada ${fechaHora(p.entrada_at)} · salida ${p.salida_at ? fechaHora(p.salida_at) : '—'}</p>`).join('')}
     </div>
-    <div class="panel"><h3>💵 Dinero del día</h3>
+    <div class="panel"><h3>Dinero del día</h3>
       <p>Ingresos: <b>${fmt(r.resumen_dinero.ingresos)}</b> · Egresos: <b>${fmt(r.resumen_dinero.egresos)}</b> · Diferencia: <b>${fmt(r.resumen_dinero.ingresos - r.resumen_dinero.egresos)}</b></p>
     </div>
     <div class="panel no-imprimir"><h3>Cierres guardados</h3>
@@ -1158,18 +1158,18 @@ async function vistaCamaras() {
   const soloAcceso = !$('cam-todas') || !$('cam-todas').checked;
   const visibles = soloAcceso ? cams.filter((c) => c.es_acceso) : cams;
   $('contenido').innerHTML = `
-    <h2>📷 Cámaras</h2>
+    <h2>Cámaras</h2>
     <p class="nota">Monitoreo del acceso: la rejilla carga las fotos DIRECTAMENTE desde la tablet (misma red local que el DVR) y se actualiza cada 5 segundos. Toca una cámara para ampliarla.</p>
     <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="cam-todas" style="width:auto;min-height:0" ${!soloAcceso ? 'checked' : ''} onchange="vistaCamaras()"> Ver todas las cámaras (si no, solo las de acceso)</label>
     <div id="cam-ampliada"></div>
     <div class="rejilla-camaras">
       ${visibles.map((c) => `<div class="camara">
         ${c.url_snapshot ? `<img data-cam="${c.id}" data-url="${esc(c.url_snapshot)}" alt="" onerror="camaraSinSenal(this)">` : '<div class="sin-senal">Sin URL de foto configurada</div>'}
-        <div class="pie"><span><b>${esc(c.nombre)}</b> · ${esc(c.zona || '')} ${c.es_acceso ? '· 🚪 ACCESO' : ''} ${c.estacion_nombre ? '· 🅿️ ' + esc(c.estacion_nombre) : ''}</span>
+        <div class="pie"><span><b>${esc(c.nombre)}</b> · ${esc(c.zona || '')} ${c.es_acceso ? '· ACCESO' : ''} ${c.estacion_nombre ? '· ' + esc(c.estacion_nombre) : ''}</span>
         <button class="btn btn-chico" onclick="ampliarCamara(${c.id})">Ampliar</button></div>
       </div>`).join('') || '<p class="nota">No hay cámaras ' + (soloAcceso ? 'de acceso ' : '') + 'registradas.</p>'}
     </div>
-    <details class="formulario"><summary>➕ Registrar cámara</summary>
+    <details class="formulario"><summary>+ Registrar cámara</summary>
       <div class="fila">
         <label>Nombre<input id="cam-nombre" placeholder="Ej. Acceso principal"></label>
         <label>Zona<input id="cam-zona" placeholder="Ej. Puerta / acceso"></label>
@@ -1182,7 +1182,7 @@ async function vistaCamaras() {
       <p class="nota">La URL se guarda como referencia/configuración: la foto se pide desde la tablet cuando está en la red del taller. El video en vivo (HLS/WebRTC) es fase 2.</p>
     </details>
     <div class="panel"><h3>Registradas</h3>
-      ${cams.map((c) => `<p>📷 <b>${esc(c.nombre)}</b> · ${esc(c.zona || '')} ${c.es_acceso ? '· 🚪 ACCESO' : ''} ${c.estacion_nombre ? '· 🅿️ ' + esc(c.estacion_nombre) : ''} · ${c.activa ? 'activa' : 'inactiva'} · <span class="nota">${esc(c.url_snapshot || 'sin URL')}</span>
+      ${cams.map((c) => `<p><b>${esc(c.nombre)}</b> · ${esc(c.zona || '')} ${c.es_acceso ? '· ACCESO' : ''} ${c.estacion_nombre ? '· ' + esc(c.estacion_nombre) : ''} · ${c.activa ? 'activa' : 'inactiva'} · <span class="nota">${esc(c.url_snapshot || 'sin URL')}</span>
         <button class="btn btn-chico" onclick="borrarCamara(${c.id})">Quitar</button></p>`).join('') || '<p class="nota">Ninguna.</p>'}
     </div>`;
   refrescarCamaras();
@@ -1197,7 +1197,7 @@ function refrescarCamaras() {
 }
 function camaraSinSenal(img) {
   const div = document.createElement('div');
-  div.className = 'sin-senal'; div.textContent = '⚠ Sin señal';
+  div.className = 'sin-senal'; div.textContent = 'Sin señal';
   img.replaceWith(div);
 }
 async function ampliarCamara(id) {
@@ -1227,11 +1227,11 @@ async function borrarCamara(id) {
 // --------------------------- desglose de trabajo -----------------------------
 async function vistaDesglose(tipo, id) {
   const d = await api(`/api/${tipo === 'orden' ? 'ordenes' : 'cotizaciones'}/${id}/desglose`);
-  const filaTrabajo = (r) => `<tr><td>${esc(r.descripcion)}${r.categoria ? `<div class="nota">${esc(r.categoria)}</div>` : ''}</td><td class="derecha">${r.cantidad}</td><td class="derecha">${fmt(r.precio_unitario)}</td><td class="derecha monto">${fmt(r.importe)}</td>${tipo === 'orden' ? `<td>${r.hecho === true ? '<span class="chip verde">✅ HECHO</span>' : r.hecho === false ? '<span class="chip rojo">❌ NO HECHO</span>' : '<span class="chip amarillo">Sin marcar</span>'}${r.hecho_nota ? `<div class="nota">${esc(r.hecho_nota)}</div>` : ''}</td>` : ''}</tr>`;
+  const filaTrabajo = (r) => `<tr><td>${esc(r.descripcion)}${r.categoria ? `<div class="nota">${esc(r.categoria)}</div>` : ''}</td><td class="derecha">${r.cantidad}</td><td class="derecha">${fmt(r.precio_unitario)}</td><td class="derecha monto">${fmt(r.importe)}</td>${tipo === 'orden' ? `<td>${r.hecho === true ? '<span class="chip verde">HECHO</span>' : r.hecho === false ? '<span class="chip rojo">NO HECHO</span>' : '<span class="chip amarillo">Sin marcar</span>'}${r.hecho_nota ? `<div class="nota">${esc(r.hecho_nota)}</div>` : ''}</td>` : ''}</tr>`;
   $('contenido').innerHTML = `
     <div class="no-imprimir acciones">
       <button class="btn btn-chico" onclick="${tipo === 'orden' ? `abrirOrden(${id})` : `abrirCotizacion(${id})`}">← Volver</button>
-      <button class="btn btn-naranja" onclick="window.print()">🖨️ Imprimir / compartir (PDF)</button>
+      <button class="btn btn-naranja" onclick="window.print()">Imprimir / compartir (PDF)</button>
     </div>
     <div class="panel desglose">
       <h2 style="text-align:center">${esc(d.negocio || negocioNombre)}</h2>
@@ -1239,11 +1239,11 @@ async function vistaDesglose(tipo, id) {
       <p>Cliente: <b>${esc(d.cliente)}</b> · Vehículo: <b>${esc(d.vehiculo)}</b>${d.mecanico ? ' · Mecánico: ' + esc(d.mecanico) : ''} · Fecha: ${fechaHora(d.fecha)} · Estado: ${esc(d.estado)}</p>
       ${d.falla_reportada ? `<p><b>Falla reportada:</b> ${esc(d.falla_reportada)}</p>` : ''}
       ${d.diagnostico ? `<p><b>Diagnóstico:</b> ${esc(d.diagnostico)}</p>` : ''}
-      <h3>🛠️ Mano de obra</h3>
+      <h3>Mano de obra</h3>
       <table><tr><th>Trabajo</th><th class="derecha">Cant.</th><th class="derecha">Precio</th><th class="derecha">Importe</th>${tipo === 'orden' ? '<th>¿Hecho?</th>' : ''}</tr>
       ${d.trabajos.map(filaTrabajo).join('') || '<tr><td colspan="5" class="nota">Sin trabajos.</td></tr>'}
       <tr><td colspan="3" class="derecha"><b>Subtotal mano de obra</b></td><td class="derecha monto"><b>${fmt(d.subtotal_mano_obra)}</b></td>${tipo === 'orden' ? '<td></td>' : ''}</tr></table>
-      <h3>🔩 Refacciones</h3>
+      <h3>Refacciones</h3>
       <table><tr><th>Pieza</th><th class="derecha">Cant.</th><th class="derecha">Precio unitario</th><th class="derecha">Importe</th>${tipo === 'orden' ? '<th>¿Hecho?</th>' : ''}</tr>
       ${d.refacciones.map(filaTrabajo).join('') || '<tr><td colspan="5" class="nota">Sin refacciones.</td></tr>'}
       <tr><td colspan="3" class="derecha"><b>Subtotal refacciones</b></td><td class="derecha monto"><b>${fmt(d.subtotal_refacciones)}</b></td>${tipo === 'orden' ? '<td></td>' : ''}</tr></table>
@@ -1270,12 +1270,12 @@ function parseCSVLocal(texto) {
   return filas.filter((f) => f.some((c) => String(c).trim() !== ''));
 }
 function bloqueImportar(prefijo, titulo, columnas, ejemplo) {
-  return `<div class="panel"><h3>📥 Importar ${titulo} por CSV</h3>
+  return `<div class="panel"><h3>Importar ${titulo} por CSV</h3>
     <p class="nota">Formato: primera fila con encabezados <b>${columnas}</b>. Si el código ya existe, se ACTUALIZA (no se duplica).<br>Ejemplo: <code>${ejemplo}</code></p>
     <label>Archivo CSV<input id="${prefijo}-archivo" type="file" accept=".csv,text/csv,text/plain" onchange="leerArchivoCSV('${prefijo}')"></label>
     <label>…o pega aquí el contenido del CSV<textarea id="${prefijo}-csv" rows="6" placeholder="${columnas}"></textarea></label>
     <div class="acciones">
-      <button class="btn" onclick="previsualizarCSV('${prefijo}')">👀 Vista previa</button>
+      <button class="btn" onclick="previsualizarCSV('${prefijo}')">Vista previa</button>
       <button class="btn btn-naranja" onclick="importarCSV('${prefijo}')">Importar</button>
     </div>
     <div id="${prefijo}-previa"></div><div id="${prefijo}-resultado"></div>
@@ -1298,7 +1298,7 @@ async function importarCSV(prefijo) {
   const ruta = prefijo === 'imp-precios' ? '/api/precios/importar' : '/api/inventario/importar';
   try {
     const r = await api(ruta, 'POST', { csv: $(prefijo + '-csv').value });
-    $(prefijo + '-resultado').innerHTML = `<div class="aviso aviso-verde">✔ Importación terminada: <b>${r.insertados}</b> nuevo(s), <b>${r.actualizados}</b> actualizado(s), <b>${r.errores.length}</b> error(es) de ${r.total_filas} fila(s).</div>
+    $(prefijo + '-resultado').innerHTML = `<div class="aviso aviso-verde">Importación terminada: <b>${r.insertados}</b> nuevo(s), <b>${r.actualizados}</b> actualizado(s), <b>${r.errores.length}</b> error(es) de ${r.total_filas} fila(s).</div>
       ${r.errores.length ? '<ul>' + r.errores.map((e) => `<li>Línea ${e.linea}: ${esc(e.error)}</li>`).join('') + '</ul>' : ''}`;
     toast('Importación lista: ' + r.insertados + ' nuevos, ' + r.actualizados + ' actualizados.');
     if (prefijo === 'imp-precios') vistaPrecios(); else irA('inventario');
@@ -1308,11 +1308,11 @@ async function vistaPrecios() {
   await cargarCatalogos();
   const lista = cachePrecios;
   $('contenido').innerHTML = `
-    <h2>🛠️ Servicios y precios</h2>
+    <h2>Servicios y precios</h2>
     <p class="nota">Lista de precios de servicios (mano de obra) y refacciones. De aquí toman precios las cotizaciones y las órdenes. La categoría es el tipo de trabajo (especialidad).</p>
     <div class="panel"><h3>Alta manual</h3>
       <div class="fila">
-        <label>Tipo<select id="lp-tipo"><option value="mano_obra">🛠️ Mano de obra / servicio</option><option value="refaccion">🔩 Refacción</option></select></label>
+        <label>Tipo<select id="lp-tipo"><option value="mano_obra">Mano de obra / servicio</option><option value="refaccion">Refacción</option></select></label>
         <label>Descripción<input id="lp-desc" placeholder="Ej. Cambio de amortiguadores"></label>
         <label>Código (llave, no se duplica)<input id="lp-codigo" placeholder="Ej. SUSP-001"></label>
       </div>
@@ -1326,7 +1326,7 @@ async function vistaPrecios() {
     ${bloqueImportar('imp-precios', 'la lista de precios', 'tipo,descripcion,codigo,costo,precio,categoria', 'mano_obra,Cambio de amortiguadores,SUSP-001,0,1800,Suspensión')}
     <div class="panel"><table>
       <tr><th>Tipo</th><th>Descripción</th><th>Código</th><th>Categoría</th><th class="derecha">Costo</th><th class="derecha">Precio</th><th></th></tr>
-      ${lista.map((p) => `<tr><td>${p.tipo === 'refaccion' ? '🔩 Refacción' : '🛠️ Mano de obra'}</td><td>${esc(p.descripcion)}</td><td>${esc(p.codigo || '—')}</td><td>${esc(p.categoria || '—')}</td>
+      ${lista.map((p) => `<tr><td>${p.tipo === 'refaccion' ? 'Refacción' : 'Mano de obra'}</td><td>${esc(p.descripcion)}</td><td>${esc(p.codigo || '—')}</td><td>${esc(p.categoria || '—')}</td>
         <td class="derecha">${fmt(p.costo)}</td><td class="derecha monto">${fmt(p.precio)}</td>
         <td><button class="btn btn-chico" onclick="editarPrecio(${p.id})">Editar precio</button>
         <button class="btn btn-chico" onclick="borrarPrecio(${p.id})">Quitar</button></td></tr>`).join('')}
@@ -1354,7 +1354,7 @@ async function borrarPrecio(id) {
 async function vistaEstaciones() {
   const estaciones = await api('/api/estaciones');
   $('contenido').innerHTML = `
-    <h2>🅿️ Estaciones de trabajo (bahías / rampas)</h2>
+    <h2>Estaciones de trabajo (bahías / rampas)</h2>
     <div class="panel"><div class="fila">
       <label>Nombre o número<input id="est-nombre" placeholder="Ej. Bahía 1 / Rampa 2"></label>
       <span class="no-crece"><button class="btn btn-naranja" onclick="crearEstacion()">Agregar estación</button></span>
@@ -1363,7 +1363,7 @@ async function vistaEstaciones() {
       ${estaciones.map((e) => `<div class="tarjeta ${e.ocupada ? 'naranja' : 'verde'}">
         <div class="titulo">${esc(e.nombre)} ${e.activa ? '' : '(inactiva)'}</div>
         ${e.camara && e.camara.url_snapshot ? `<img class="cam-estacion" data-camurl="${esc(e.camara.url_snapshot)}" alt="" onerror="this.remove()">` : ''}
-        ${e.ocupada ? `<div><b>${esc(e.orden_actual.vehiculo_texto)}</b></div><div class="nota">Orden ${esc(e.orden_actual.folio)} · ${ESTADOS[e.orden_actual.estado] || e.orden_actual.estado}${e.orden_actual.mecanico_nombre ? ' · 🔧 ' + esc(e.orden_actual.mecanico_nombre) : ''}</div>
+        ${e.ocupada ? `<div><b>${esc(e.orden_actual.vehiculo_texto)}</b></div><div class="nota">Orden ${esc(e.orden_actual.folio)} · ${ESTADOS[e.orden_actual.estado] || e.orden_actual.estado}${e.orden_actual.mecanico_nombre ? ' · ' + esc(e.orden_actual.mecanico_nombre) : ''}</div>
           <button class="btn btn-chico" onclick="abrirOrden(${e.orden_actual.orden_id})">Abrir orden</button>`
         : '<div class="cifra" style="font-size:1.2em">Libre</div>'}
         <div class="acciones">
@@ -1420,7 +1420,7 @@ async function vistaReportes() {
       <tr><th>Cliente</th><th class="derecha">Órdenes</th><th class="derecha">Total en órdenes</th><th class="derecha">Saldo pendiente</th></tr>
       ${clientes.map((x) => `<tr><td>${esc(x.cliente.nombre)}</td><td class="derecha">${x.num_ordenes}</td><td class="derecha">${fmt(x.total_ordenes)}</td><td class="derecha monto">${fmt(x.saldo_pendiente)}</td></tr>`).join('')}
     </table>
-    <button class="btn" onclick="descargarCSV('${mes}')">⬇️ Exportar ingresos/egresos del mes (CSV)</button></div>`;
+    <button class="btn" onclick="descargarCSV('${mes}')">Exportar ingresos/egresos del mes (CSV)</button></div>`;
 }
 async function descargarCSV(mes) {
   const r = await fetch('/api/export/dinero?mes=' + mes, { headers: { Authorization: 'Bearer ' + token } });
@@ -1435,30 +1435,30 @@ async function vistaUsuarios() {
   const [usuarios, mecanicos, cfgNeg, cfgAcc] = await Promise.all([api('/api/usuarios'), api('/api/mecanicos'), api('/api/config/negocio'), api('/api/config/acceso').catch(() => ({ acceso_abierto: false }))]);
   $('contenido').innerHTML = `
     <h2>Usuarios y mecánicos</h2>
-    <div class="panel"><h3>🏪 Negocio</h3>
+    <div class="panel"><h3>Negocio</h3>
       <div class="fila">
         <label>Nombre del negocio<input id="neg-nombre" value="${esc(cfgNeg.negocio)}"></label>
         ${yo.rol === 'admin' ? '<span class="no-crece"><button class="btn btn-naranja" onclick="guardarNegocio()">Guardar nombre</button></span>' : '<span class="nota">Solo el admin lo cambia.</span>'}
       </div>
       <p class="nota">Sale en el encabezado, la pantalla de acceso, el desglose de trabajo y el reporte de cierre.</p>
     </div>
-    <div class="panel"><h3>🔓 Acceso abierto (sin login)</h3>
-      <p>Estado actual: <b>${cfgAcc.acceso_abierto ? '🟢 ENCENDIDO — la app NO pide usuario ni contraseña' : '🔴 APAGADO — la app pide login normal'}</b></p>
+    <div class="panel"><h3>Acceso abierto (sin login)</h3>
+      <p>Estado actual: <b>${cfgAcc.acceso_abierto ? '<span class="punto p-verde"></span>ENCENDIDO — la app NO pide usuario ni contraseña' : '<span class="punto p-rojo"></span>APAGADO — la app pide login normal'}</b></p>
       <p class="nota">Con el acceso abierto, quien abra la liga entra directo como administrador «Acceso libre» y todo queda registrado a ese nombre. Apágalo para volver al login con los usuarios de abajo (sus contraseñas no cambian).</p>
       ${yo.rol === 'admin' ? (cfgAcc.acceso_abierto
         ? '<button class="btn btn-naranja" onclick="cambiarAccesoAbierto(false)">Apagar acceso abierto (volver al login)</button>'
         : '<button class="btn btn-naranja" onclick="cambiarAccesoAbierto(true)">Encender acceso abierto (sin login)</button>')
         : '<p class="nota">Solo el administrador cambia el acceso.</p>'}
     </div>
-    <div class="panel"><h3>🎯 Especialidades</h3>
-      ${cacheEspecialidades.map((e) => `<p>🎯 <b>${esc(e.nombre)}</b> <button class="btn btn-chico" onclick="borrarEspecialidad(${e.id})">Quitar</button></p>`).join('')}
+    <div class="panel"><h3>Especialidades</h3>
+      ${cacheEspecialidades.map((e) => `<p><b>${esc(e.nombre)}</b> <button class="btn btn-chico" onclick="borrarEspecialidad(${e.id})">Quitar</button></p>`).join('')}
       <div class="fila">
         <label>Nueva especialidad<input id="esp-nombre" placeholder="Ej. Eléctrico / Frenos"></label>
         <span class="no-crece"><button class="btn btn-naranja" onclick="crearEspecialidad()">Agregar</button></span>
       </div>
     </div>
     <div class="panel"><h3>Usuarios con acceso</h3>
-      ${usuarios.map((u) => `<p>🔐 <b>${esc(u.username)}</b> · ${esc(u.rol)} ${u.soy_yo ? '(tú)' : ''}
+      ${usuarios.map((u) => `<p><b>${esc(u.username)}</b> · ${esc(u.rol)} ${u.soy_yo ? '(tú)' : ''}
         ${!u.soy_yo && yo.rol === 'admin' ? `<button class="btn btn-chico" onclick="borrarUsuario(${u.id})">Quitar</button>` : ''}</p>`).join('')}
       ${yo.rol === 'admin' ? `<div class="fila">
         <label>Nuevo usuario<input id="u-nombre"></label>
@@ -1472,7 +1472,7 @@ async function vistaUsuarios() {
       </div>`}
     </div>
     <div class="panel"><h3>Mecánicos (personal del taller)</h3>
-      ${mecanicos.map((m) => `<p>🧑‍🔧 <b>${esc(m.nombre)}</b> · ${esc(m.telefono || '')} · 🎯 ${esc(m.especialidad || 'sin especialidad')} · ${m.activo ? 'activo' : 'inactivo'} ${m.user_id ? '· con login' : '· sin login'}
+      ${mecanicos.map((m) => `<p><b>${esc(m.nombre)}</b> · ${esc(m.telefono || '')} · ${esc(m.especialidad || 'sin especialidad')} · ${m.activo ? 'activo' : 'inactivo'} ${m.user_id ? '· con login' : '· sin login'}
         <button class="btn btn-chico" onclick="toggleMecanico(${m.id}, ${m.activo ? 'false' : 'true'})">${m.activo ? 'Desactivar' : 'Activar'}</button>
         <select id="mec-esp-${m.id}" style="width:auto;display:inline-block;min-height:40px">${['', ...cacheEspecialidades.map((e) => e.nombre)].map((n) => `<option value="${esc(n)}" ${n === (m.especialidad || '') ? 'selected' : ''}>${n || '— especialidad —'}</option>`).join('')}</select>
         <button class="btn btn-chico" onclick="guardarEspecialidadMecanico(${m.id})">Guardar especialidad</button></p>`).join('')}
@@ -1495,7 +1495,7 @@ async function cambiarAccesoAbierto(encender) {
   if (!encender && !confirm('¿Apagar el acceso abierto? La app volverá a pedir usuario y contraseña (el login normal). Si estás en acceso libre, tendrás que entrar con un usuario.')) return;
   try {
     const r = await api('/api/config/acceso', 'PUT', { acceso_abierto: encender });
-    toast(r.acceso_abierto ? '🔓 Acceso abierto ENCENDIDO: la app ya no pide login.' : '🔐 Acceso abierto APAGADO: vuelve el login normal.');
+    toast(r.acceso_abierto ? 'Acceso abierto ENCENDIDO: la app ya no pide login.' : 'Acceso abierto APAGADO: vuelve el login normal.');
     setTimeout(() => location.reload(), 900);
   } catch (e) { falla(e); }
 }

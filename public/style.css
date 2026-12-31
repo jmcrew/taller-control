@@ -17,8 +17,10 @@ textarea { min-height: 84px; resize: vertical; }
 label { display: block; margin: 10px 0; color: var(--tenue); font-size: 0.92em; }
 label input, label select, label textarea { margin-top: 5px; color: var(--texto); }
 .btn { border: 1px solid var(--borde); background: var(--panel2); color: var(--texto);
-  border-radius: 12px; padding: 13px 20px; min-height: 54px; cursor: pointer; font-weight: 600; }
-.btn:active { transform: scale(0.98); }
+  border-radius: 12px; padding: 13px 20px; min-height: 54px; cursor: pointer; font-weight: 600;
+  box-shadow: 0 1px 3px rgba(29,32,37,0.14), inset 0 1px 0 rgba(255,255,255,0.65);
+  transition: box-shadow 0.08s ease, transform 0.08s ease, background 0.08s ease; }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 2px 6px rgba(29,32,37,0.22); }
 .btn-naranja { background: var(--naranja); border-color: var(--naranja-osc); color: #16100a; }
 .btn-verde { background: var(--verde); border-color: #1f9d5c; color: #08130c; }
 .btn-rojo { background: var(--rojo); border-color: #b62f34; color: #fff; }
@@ -48,12 +50,23 @@ label input, label select, label textarea { margin-top: 5px; color: var(--texto)
   box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
 .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 8px;
   padding: 10px 14px 12px; }
-.menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 16px;
-  padding: 10px 6px; min-height: 88px; cursor: pointer; text-align: center; }
-.menu button .icono { font-size: 1.85em; line-height: 1; }
-.menu button .rotulo { font-size: 0.82em; line-height: 1.15; }
-.menu button.activo { background: #ffedd9; border: 2px solid var(--naranja); font-weight: 700; }
+/* Tiles de navegación: botones formales con sombra; el activo se ve SUMIDO */
+.menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%); color: var(--texto);
+  border: 1px solid #c8c2b6; border-radius: 14px;
+  padding: 10px 6px; min-height: 88px; cursor: pointer; text-align: center;
+  box-shadow: 0 2px 5px rgba(29,32,37,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+  transition: box-shadow 0.08s ease, transform 0.08s ease, background 0.08s ease; }
+.menu button:hover { box-shadow: 0 3px 8px rgba(29,32,37,0.18), inset 0 1px 0 rgba(255,255,255,0.95); }
+.menu button:active { transform: translateY(1px); background: #f2f0eb;
+  box-shadow: inset 0 2px 7px rgba(29,32,37,0.25); }
+.menu button .icono { display: flex; line-height: 0; }
+.menu button .icono .ic { width: 30px; height: 30px; color: #454b54;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.menu button .rotulo { font-size: 0.82em; line-height: 1.15; letter-spacing: 0.1px; }
+.menu button.activo { background: #ffedd9; border: 1px solid var(--naranja); font-weight: 700;
+  box-shadow: inset 0 3px 9px rgba(190,95,10,0.35), inset 0 1px 3px rgba(29,32,37,0.20); }
+.menu button.activo .icono .ic { color: var(--naranja-osc); }
 main { padding: 14px 18px 18px; min-width: 0; }
 
 /* Tarjetas y rejillas */
@@ -82,6 +95,12 @@ table td b { white-space: nowrap; }
 .chip.amarillo { background: #fdf3cd; color: #7a5b00; border-color: #e3c964; }
 .chip.naranja { background: #ffedd9; color: #9a4d00; border-color: var(--naranja); }
 .semaforo { font-size: 1.15em; }
+/* Punto de color CSS para semáforos (sustituye a los emojis de círculo) */
+.punto { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 50%;
+  margin-right: 0.38em; vertical-align: baseline; }
+.punto.p-rojo { background: var(--rojo); }
+.punto.p-verde { background: var(--verde); }
+.punto.p-amarillo { background: var(--amarillo); }
 .aviso { background: #fde7e8; border: 1px solid #b62f34; color: #8c1d20; border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
 .aviso-amarillo { background: #fdf3cd; border-color: #a67c00; color: #6e5200; }
 details.formulario { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 6px 18px 18px; margin-bottom: 16px;
@@ -131,7 +150,7 @@ img.cam-estacion { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-ra
   /* Rejilla de íconos compacta: 4 columnas, tiles grandes al dedo */
   .menu { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 7px 8px; }
   .menu button { min-height: 54px; padding: 5px 2px; border-radius: 13px; gap: 1px; }
-  .menu button .icono { font-size: 1.32em; }
+  .menu button .icono .ic { width: 22px; height: 22px; }
   .menu button .rotulo { font-size: 0.68em; line-height: 1.05; }
   /* Contenido y tarjetas a una columna */
   main { padding: 10px 10px 16px; }
