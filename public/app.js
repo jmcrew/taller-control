@@ -51,6 +51,8 @@ async function arranque() {
   cargarNegocio();
   try {
     const est = await api('/api/auth/estado');
+    // Acceso abierto (sin login): se entra directo como «Acceso libre».
+    if (est.acceso_abierto) { yo = est.usuario || { username: 'Acceso libre', rol: 'admin', acceso_libre: true }; entrar(); return; }
     if (!est.hayUsuarios) { $('form-setup').classList.remove('oculto'); return; }
     if (est.autenticado) { yo = est.usuario; entrar(); return; }
     $('form-login').classList.remove('oculto');
@@ -79,7 +81,13 @@ function entrar() {
   cargarNegocio();
   $('vista-acceso').classList.add('oculto');
   $('vista-app').classList.remove('oculto');
-  $('usuario-actual').textContent = '👤 ' + yo.username + (yo.rol === 'admin' ? ' (admin)' : '');
+  if (yo.acceso_libre) {
+    $('usuario-actual').textContent = '🔓 Acceso libre (sin login)';
+    $('btn-salir').classList.add('oculto');
+  } else {
+    $('usuario-actual').textContent = '👤 ' + yo.username + (yo.rol === 'admin' ? ' (admin)' : '');
+    $('btn-salir').classList.remove('oculto');
+  }
   irA('tablero');
 }
 
@@ -584,7 +592,7 @@ async function vistaCotRefacciones() {
       <h3>🔩 ${esc(cr.nombre)} <span class="chip">${esc(cr.estado)}</span></h3>
       <p class="nota">${esc(cr.descripcion || '')}</p>
       <table><tr><th>Proveedor</th><th class="derecha">Precio</th><th>Disponibilidad</th><th>Entrega</th><th></th></tr>
-      ${cr.opciones.map((op) => `<tr ${op.elegida ? 'style="background:#123324"' : ''}><td>${esc(op.proveedor)}</td><td class="derecha monto">${fmt(op.precio)}</td><td>${esc(op.disponibilidad || '')}</td><td>${esc(op.tiempo_entrega || '')}</td>
+      ${cr.opciones.map((op) => `<tr ${op.elegida ? 'style="background:#d9f2e2"' : ''}><td>${esc(op.proveedor)}</td><td class="derecha monto">${fmt(op.precio)}</td><td>${esc(op.disponibilidad || '')}</td><td>${esc(op.tiempo_entrega || '')}</td>
         <td>${op.elegida ? '<span class="chip verde">⭐ Elegida</span>' : `<button class="btn btn-chico" onclick="elegirOpcion(${cr.id}, ${op.id})">Elegir</button>`}</td></tr>`).join('')}</table>
       <div class="fila">
         <label>Proveedor<input id="op-prov-${cr.id}"></label>
@@ -746,7 +754,7 @@ async function vistaInventario() {
     </details>
     <div class="panel"><table>
       <tr><th>Refacción</th><th>SKU</th><th class="derecha">Costo</th><th class="derecha">Precio</th><th class="derecha">Existencia</th><th>Mínimo</th><th>Proveedor</th><th></th></tr>
-      ${inv.map((i) => `<tr ${i.bajo_minimo ? 'style="background:#3a1416"' : ''}>
+      ${inv.map((i) => `<tr ${i.bajo_minimo ? 'style="background:#fde3e4"' : ''}>
         <td><b>${esc(i.nombre)}</b> ${i.bajo_minimo ? '<span class="chip rojo">⚠ Bajo mínimo</span>' : ''}</td>
         <td>${esc(i.sku || '')}</td><td class="derecha">${fmt(i.costo)}</td><td class="derecha">${fmt(i.precio)}</td>
         <td class="derecha"><b>${i.existencia}</b></td><td>${i.minimo}</td><td>${esc(i.proveedor || '')}</td>
@@ -1401,7 +1409,7 @@ async function descargarCSV(mes) {
 // --------------------------- usuarios y mecánicos ----------------------------
 async function vistaUsuarios() {
   await cargarCatalogos();
-  const [usuarios, mecanicos, cfgNeg] = await Promise.all([api('/api/usuarios'), api('/api/mecanicos'), api('/api/config/negocio')]);
+  const [usuarios, mecanicos, cfgNeg, cfgAcc] = await Promise.all([api('/api/usuarios'), api('/api/mecanicos'), api('/api/config/negocio'), api('/api/config/acceso').catch(() => ({ acceso_abierto: false }))]);
   $('contenido').innerHTML = `
     <h2>Usuarios y mecánicos</h2>
     <div class="panel"><h3>🏪 Negocio</h3>
@@ -1410,6 +1418,14 @@ async function vistaUsuarios() {
         ${yo.rol === 'admin' ? '<span class="no-crece"><button class="btn btn-naranja" onclick="guardarNegocio()">Guardar nombre</button></span>' : '<span class="nota">Solo el admin lo cambia.</span>'}
       </div>
       <p class="nota">Sale en el encabezado, la pantalla de acceso, el desglose de trabajo y el reporte de cierre.</p>
+    </div>
+    <div class="panel"><h3>🔓 Acceso abierto (sin login)</h3>
+      <p>Estado actual: <b>${cfgAcc.acceso_abierto ? '🟢 ENCENDIDO — la app NO pide usuario ni contraseña' : '🔴 APAGADO — la app pide login normal'}</b></p>
+      <p class="nota">Con el acceso abierto, quien abra la liga entra directo como administrador «Acceso libre» y todo queda registrado a ese nombre. Apágalo para volver al login con los usuarios de abajo (sus contraseñas no cambian).</p>
+      ${yo.rol === 'admin' ? (cfgAcc.acceso_abierto
+        ? '<button class="btn btn-naranja" onclick="cambiarAccesoAbierto(false)">Apagar acceso abierto (volver al login)</button>'
+        : '<button class="btn btn-naranja" onclick="cambiarAccesoAbierto(true)">Encender acceso abierto (sin login)</button>')
+        : '<p class="nota">Solo el administrador cambia el acceso.</p>'}
     </div>
     <div class="panel"><h3>🎯 Especialidades</h3>
       ${cacheEspecialidades.map((e) => `<p>🎯 <b>${esc(e.nombre)}</b> <button class="btn btn-chico" onclick="borrarEspecialidad(${e.id})">Quitar</button></p>`).join('')}
@@ -1426,11 +1442,11 @@ async function vistaUsuarios() {
         <label>Contraseña<input id="u-pass" type="password"></label>
         <label>Rol<select id="u-rol"><option value="usuario">usuario</option><option value="admin">admin</option></select></label>
         <span class="no-crece"><button class="btn btn-naranja" onclick="crearUsuario()">Crear usuario</button></span></div>` : '<p class="nota">Solo el administrador crea usuarios.</p>'}
-      <div class="fila">
+      ${yo.acceso_libre ? '<p class="nota">Estás en acceso libre (sin login): no hay contraseña que cambiar.</p>' : `<div class="fila">
         <label>Mi contraseña actual<input id="u-actual" type="password"></label>
         <label>Mi contraseña nueva<input id="u-nueva" type="password"></label>
         <span class="no-crece"><button class="btn" onclick="cambiarMiPassword()">Cambiar mi contraseña</button></span>
-      </div>
+      </div>`}
     </div>
     <div class="panel"><h3>Mecánicos (personal del taller)</h3>
       ${mecanicos.map((m) => `<p>🧑‍🔧 <b>${esc(m.nombre)}</b> · ${esc(m.telefono || '')} · 🎯 ${esc(m.especialidad || 'sin especialidad')} · ${m.activo ? 'activo' : 'inactivo'} ${m.user_id ? '· con login' : '· sin login'}
@@ -1450,6 +1466,14 @@ async function guardarNegocio() {
   try {
     const r = await api('/api/config/negocio', 'PUT', { nombre: $('neg-nombre').value });
     negocioNombre = r.negocio; cargarNegocio(); toast('Nombre del negocio guardado: ' + r.negocio);
+  } catch (e) { falla(e); }
+}
+async function cambiarAccesoAbierto(encender) {
+  if (!encender && !confirm('¿Apagar el acceso abierto? La app volverá a pedir usuario y contraseña (el login normal). Si estás en acceso libre, tendrás que entrar con un usuario.')) return;
+  try {
+    const r = await api('/api/config/acceso', 'PUT', { acceso_abierto: encender });
+    toast(r.acceso_abierto ? '🔓 Acceso abierto ENCENDIDO: la app ya no pide login.' : '🔐 Acceso abierto APAGADO: vuelve el login normal.');
+    setTimeout(() => location.reload(), 900);
   } catch (e) { falla(e); }
 }
 async function crearEspecialidad() {
