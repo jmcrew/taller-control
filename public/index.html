@@ -29,37 +29,37 @@
 
 <!-- App -->
 <div id="vista-app" class="oculto">
-  <header class="barra">
-    <div class="marca"><span id="marca-negocio">TALLER CARRILLO</span> <span>CONTROL TOTAL</span></div>
-    <div class="barra-der">
-      <span id="usuario-actual"></span>
-      <button class="btn btn-gris" onclick="irA('cierre')">Cierre del día</button>
-      <button class="btn btn-gris" id="btn-salir" onclick="cerrarSesion()">Salir</button>
-    </div>
-  </header>
-  <div class="contenedor">
+  <div class="zona-fija">
+    <header class="barra">
+      <div class="marca"><span id="marca-negocio">TALLER CARRILLO</span> <span>CONTROL TOTAL</span></div>
+      <div class="barra-der">
+        <span id="usuario-actual"></span>
+        <button class="btn btn-gris" onclick="irA('cierre')">Cierre del día</button>
+        <button class="btn btn-gris" id="btn-salir" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </header>
     <nav class="menu" id="menu">
-      <button data-vista="tablero" class="activo">🏠 Tablero</button>
-      <button data-vista="pendientes">🔴 Pagos pendientes</button>
-      <button data-vista="ordenes">🧾 Órdenes de trabajo</button>
-      <button data-vista="cotizaciones">📋 Cotizaciones</button>
-      <button data-vista="cotrefacciones">🔩 Cotización de refacciones</button>
-      <button data-vista="clientes">👥 Clientes y vehículos</button>
-      <button data-vista="modelos">🚗 Modelos</button>
-      <button data-vista="inventario">📦 Inventario</button>
-      <button data-vista="precios">🏷️ Lista de precios</button>
-      <button data-vista="estaciones">🅿️ Estaciones</button>
-      <button data-vista="dinero">💵 Ingresos y egresos</button>
-      <button data-vista="cobros">💳 Cobros</button>
-      <button data-vista="conciliacion">🏦 Conciliación</button>
-      <button data-vista="bitacora">🚪 Entradas y salidas</button>
-      <button data-vista="cierre">🌙 Cierre del día</button>
-      <button data-vista="camaras">📷 Cámaras</button>
-      <button data-vista="reportes">📊 Reportes</button>
-      <button data-vista="usuarios">🔐 Usuarios y mecánicos</button>
+      <button data-vista="tablero" class="activo"><span class="icono">🏠</span><span class="rotulo">Tablero</span></button>
+      <button data-vista="pendientes"><span class="icono">🔴</span><span class="rotulo">Pagos pendientes</span></button>
+      <button data-vista="ordenes"><span class="icono">🧾</span><span class="rotulo">Órdenes de trabajo</span></button>
+      <button data-vista="cotizaciones"><span class="icono">📋</span><span class="rotulo">Cotizaciones</span></button>
+      <button data-vista="cotrefacciones"><span class="icono">🔩</span><span class="rotulo">Cotizar refacciones</span></button>
+      <button data-vista="clientes"><span class="icono">👥</span><span class="rotulo">Clientes y vehículos</span></button>
+      <button data-vista="modelos"><span class="icono">🚗</span><span class="rotulo">Modelos</span></button>
+      <button data-vista="inventario"><span class="icono">📦</span><span class="rotulo">Inventario</span></button>
+      <button data-vista="precios"><span class="icono">🛠️</span><span class="rotulo">Servicios y precios</span></button>
+      <button data-vista="estaciones"><span class="icono">🅿️</span><span class="rotulo">Estaciones</span></button>
+      <button data-vista="dinero"><span class="icono">💵</span><span class="rotulo">Ingresos y egresos</span></button>
+      <button data-vista="cobros"><span class="icono">💳</span><span class="rotulo">Cobros</span></button>
+      <button data-vista="conciliacion"><span class="icono">🏦</span><span class="rotulo">Conciliación</span></button>
+      <button data-vista="bitacora"><span class="icono">🚪</span><span class="rotulo">Entradas y salidas</span></button>
+      <button data-vista="cierre"><span class="icono">🌙</span><span class="rotulo">Cierre del día</span></button>
+      <button data-vista="camaras"><span class="icono">📷</span><span class="rotulo">Cámaras</span></button>
+      <button data-vista="reportes"><span class="icono">📊</span><span class="rotulo">Reportes</span></button>
+      <button data-vista="usuarios"><span class="icono">🔐</span><span class="rotulo">Usuarios y mecánicos</span></button>
     </nav>
-    <main id="contenido"></main>
   </div>
+  <main id="contenido"></main>
 </div>
 <div id="toast" class="toast oculto"></div>
 <script src="app.js"></script>

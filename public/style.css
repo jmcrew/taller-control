@@ -38,18 +38,23 @@ label input, label select, label textarea { margin-top: 5px; color: var(--texto)
 .acceso-caja h2 { color: var(--naranja-osc); letter-spacing: 2px; font-size: 1.25em; }
 .acceso-caja label { text-align: left; }
 
-/* Barra y menú */
+/* Barra y navegación por íconos (fija arriba; el módulo se despliega debajo) */
 .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 12px 18px; background: var(--panel); border-bottom: 3px solid var(--naranja); flex-wrap: wrap; }
 .marca { font-weight: 800; font-size: 1.25em; letter-spacing: 0.5px; }
 .marca span { color: var(--naranja-osc); font-size: 0.72em; letter-spacing: 2px; display: block; }
 .barra-der { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.contenedor { display: flex; align-items: flex-start; }
-.menu { display: flex; flex-direction: column; gap: 6px; padding: 14px; min-width: 248px; }
-.menu button { text-align: left; background: var(--panel); color: var(--texto); border: 1px solid var(--borde);
-  border-left: 5px solid transparent; border-radius: 12px; padding: 15px 16px; min-height: 56px; cursor: pointer; font-size: 1.02em; }
-.menu button.activo { border-left-color: var(--naranja); background: #ffedd9; font-weight: 700; }
-main { flex: 1; padding: 18px; min-width: 0; }
+.zona-fija { position: sticky; top: 0; z-index: 40; background: var(--fondo);
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 8px;
+  padding: 10px 14px 12px; }
+.menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 16px;
+  padding: 10px 6px; min-height: 88px; cursor: pointer; text-align: center; }
+.menu button .icono { font-size: 1.85em; line-height: 1; }
+.menu button .rotulo { font-size: 0.82em; line-height: 1.15; }
+.menu button.activo { background: #ffedd9; border: 2px solid var(--naranja); font-weight: 700; }
+main { padding: 14px 18px 18px; min-width: 0; }
 
 /* Tarjetas y rejillas */
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
@@ -103,13 +108,11 @@ img.cam-estacion { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-ra
 .monto { font-weight: 700; white-space: nowrap; }
 .derecha { text-align: right; }
 @media (max-width: 900px) {
-  .contenedor { flex-direction: column; }
-  .menu { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; }
-  .menu button { flex: 1 1 42%; }
-  main { width: 100%; }
+  .menu { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); }
+  .menu button { min-height: 80px; }
 }
 @media print {
-  .menu, .barra, .no-imprimir { display: none !important; }
+  .zona-fija, .menu, .barra, .no-imprimir { display: none !important; }
   body { background: #fff; color: #000; }
   .panel, .tarjeta { border-color: #999; background: #fff; color: #000; }
 }

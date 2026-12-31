@@ -96,6 +96,9 @@ let vistaActual = 'tablero';
 function irA(vista) {
   vistaActual = vista;
   document.querySelectorAll('#menu button').forEach((b) => b.classList.toggle('activo', b.dataset.vista === vista));
+  // El módulo se despliega en el panel, justo debajo de la rejilla de íconos:
+  // se regresa al inicio para que el contenido quede visible sin ir al fondo.
+  window.scrollTo(0, 0);
   const vistas = {
     tablero: vistaTablero, pendientes: vistaPendientes, ordenes: vistaOrdenes, cotizaciones: vistaCotizaciones,
     cotrefacciones: vistaCotRefacciones, clientes: vistaClientes, modelos: vistaModelos, inventario: vistaInventario,
@@ -1285,8 +1288,8 @@ async function vistaPrecios() {
   await cargarCatalogos();
   const lista = cachePrecios;
   $('contenido').innerHTML = `
-    <h2>🏷️ Lista de precios</h2>
-    <p class="nota">De aquí toman precios las cotizaciones y las órdenes. La categoría es el tipo de trabajo (especialidad).</p>
+    <h2>🛠️ Servicios y precios</h2>
+    <p class="nota">Lista de precios de servicios (mano de obra) y refacciones. De aquí toman precios las cotizaciones y las órdenes. La categoría es el tipo de trabajo (especialidad).</p>
     <div class="panel"><h3>Alta manual</h3>
       <div class="fila">
         <label>Tipo<select id="lp-tipo"><option value="mano_obra">🛠️ Mano de obra / servicio</option><option value="refaccion">🔩 Refacción</option></select></label>
